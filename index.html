@@ -1,6 +1,1035 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  hello
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#46178f" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="Trắc nghiệm Tư tưởng Hồ Chí Minh — 241 câu, 6 chương, giao diện tự động thích ứng điện thoại và máy tính." />
+<title>Trắc nghiệm Tư tưởng Hồ Chí Minh — Quiz</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  button,.ans,.chapcard,.icobtn,.fillbtn,.rbtn,.btn-next{touch-action:manipulation}
+  :root{
+    --a:#e21b3c; --b:#1368ce; --c:#d89e00; --d:#26890c;
+    --ok:#21d07a; --bad:#ff3355;
+    --white:#fff;
+  }
+  html,body{height:100%;width:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Inter","Roboto",sans-serif;
+    color:#fff; overflow:hidden; overscroll-behavior:none; -webkit-user-select:none; user-select:none; --fs:1;
+    background:
+      radial-gradient(900px 600px at 10% -10%, #8b3ef7 0%, transparent 60%),
+      radial-gradient(800px 700px at 100% 0%, #4f7cff 0%, transparent 55%),
+      radial-gradient(900px 800px at 50% 120%, #ff5fa2 0%, transparent 60%),
+      linear-gradient(140deg,#46178f 0%, #5b1fb0 45%, #33126b 100%);
+  }
+  body::before{
+    content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(closest-side, rgba(255,255,255,.10), transparent) 20% 30%/40vmax 40vmax no-repeat,
+      radial-gradient(closest-side, rgba(255,214,94,.12), transparent) 82% 78%/34vmax 34vmax no-repeat;
+    animation:float 16s ease-in-out infinite alternate;
+  }
+  @keyframes float{to{transform:translate3d(2%, -2%, 0) scale(1.05)}}
+
+  #app{position:relative;z-index:1;height:100vh;height:100dvh;width:100vw;display:flex;flex-direction:column}
+
+  /* ================= TOP BAR ================= */
+  .topbar{
+    display:flex;align-items:center;gap:clamp(8px,1.1vw,18px);
+    padding:clamp(6px,1vh,12px) clamp(10px,1.4vw,22px);
+    flex:0 0 auto;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+    font-size:clamp(11px,1vw,14px);font-weight:900;letter-spacing:.4px;
+    padding:8px 14px;border-radius:999px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(6px);
+  }
+  .pill.gold{background:linear-gradient(140deg,#ffd85e,#ffa42b);color:#3a2200;border-color:transparent}
+  .track{
+    flex:1;height:clamp(10px,1.5vh,16px);border-radius:999px;overflow:hidden;
+    background:rgba(0,0,0,.28);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)
+  }
+  .track i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#8ef7c4,#21d07a);
+    box-shadow:0 0 14px rgba(33,208,122,.7);transition:width .3s ease
+  }
+  .scorebox{display:flex;align-items:center;gap:8px;font-weight:900;font-size:clamp(13px,1.3vw,19px)}
+  .scorebox .dot{font-size:1.15em}
+  .icobtn{
+    width:clamp(36px,3.2vw,46px);height:clamp(36px,3.2vw,46px);border-radius:14px;border:1px solid rgba(255,255,255,.24);
+    background:rgba(255,255,255,.12);color:#fff;font-size:clamp(15px,1.4vw,20px);cursor:pointer;
+    display:grid;place-items:center;transition:.16s;font-family:inherit
+  }
+  .icobtn:hover{background:rgba(255,255,255,.26);transform:translateY(-2px)}
+  .icobtn.off{opacity:.45}
+
+  /* ================= STAGE ================= */
+  .stage{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:stretch;
+    gap:clamp(6px,1.1vh,14px);
+    padding:0 clamp(8px,1.1vw,18px);
+  }
+  .qbox{
+    flex:0 1 auto;max-height:46vh;overflow:auto;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);
+    border-radius:clamp(14px,1.4vw,22px);padding:clamp(12px,1.6vh,22px) clamp(14px,1.6vw,26px);
+    backdrop-filter:blur(10px);box-shadow:0 18px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.14);
+    animation:up .28s ease both;
+  }
+  .qmeta{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .qmeta .qnum{
+    font-size:clamp(11px,1vw,14px);font-weight:900;letter-spacing:.8px;text-transform:uppercase;
+    color:#ffe9a8
+  }
+  .qtext{
+    font-size:calc(clamp(20px,2.25vw,42px) * var(--fs,1));line-height:1.42;font-weight:800;letter-spacing:.1px;
+    text-shadow:0 2px 12px rgba(0,0,0,.25);
+    -webkit-user-select:text; user-select:text;
+  }
+  .qbox::-webkit-scrollbar{width:8px}
+  .qbox::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:9px}
+
+  /* ================= ANSWERS ================= */
+  .answers{
+    flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);
+    gap:clamp(8px,1vw,14px);width:100%;align-content:stretch;
+  }
+  @media(max-width:860px){ .answers{grid-template-columns:1fr} }
+  .ans{
+    position:relative;display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);
+    text-align:left;width:100%;min-height:clamp(62px,9vh,120px);
+    padding:clamp(12px,1.5vh,26px) clamp(14px,1.4vw,28px);
+    border:none;border-radius:clamp(12px,1vw,20px);cursor:pointer;color:#fff;
+    font-family:inherit;font-weight:800;font-size:calc(clamp(16px,1.5vw,30px) * var(--fs,1));line-height:1.32;
+    box-shadow:0 8px 0 rgba(0,0,0,.28), 0 14px 30px rgba(0,0,0,.20);
+    transition:transform .12s ease, filter .16s ease, box-shadow .16s, opacity .2s;
+    transform:translateZ(0);
+  }
+  .ans .shape{
+    flex:0 0 auto;display:grid;place-items:center;
+    width:clamp(32px,2.8vw,52px);height:clamp(32px,2.8vw,52px);
+    font-size:calc(clamp(13px,1.2vw,22px) * var(--fs,1));color:rgba(255,255,255,.95);
+  }
+  .ans .lbl{
+    flex:0 0 auto;font-size:clamp(12px,1.05vw,15px);font-weight:900;letter-spacing:1px;
+    padding:4px 9px;border-radius:8px;background:rgba(0,0,0,.20)
+  }
+  .ans .txt{flex:1}
+  .ans .badge{font-size:clamp(18px,1.7vw,26px);opacity:0;transform:scale(.6);transition:.2s}
+  .ans:hover:not(.locked){filter:brightness(1.12);transform:translateY(-3px)}
+  .ans:active:not(.locked){transform:translateY(1px);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .ans.c0{background:linear-gradient(180deg,#f22c4d,#d3153a)}
+  .ans.c1{background:linear-gradient(180deg,#2b7ef0,#0f57b5)}
+  .ans.c2{background:linear-gradient(180deg,#efb211,#c98f00)}
+  .ans.c3{background:linear-gradient(180deg,#35a516,#1f7a09)}
+  .ans.locked{cursor:default}
+
+  /* --- trạng thái đúng / sai --- */
+  .ans.right{
+    background:linear-gradient(180deg,#2be089,#12b465)!important;
+    box-shadow:0 8px 0 #0a8f4e, 0 0 0 4px rgba(43,224,137,.45), 0 18px 42px rgba(33,208,122,.5);
+    animation:popRight .38s ease;
+  }
+  .ans.right .badge{opacity:1;transform:scale(1)}
+  .ans.wrong{
+    background:linear-gradient(180deg,#ff4d67,#d8192f)!important;
+    box-shadow:0 8px 0 #96101f, 0 0 0 4px rgba(255,77,103,.4), 0 18px 42px rgba(255,51,85,.4);
+    animation:shake .4s ease;
+  }
+  .ans.wrong .badge{opacity:1;transform:scale(1)}
+  .ans.vanish{
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .18s ease, visibility 0s linear .18s;
+  }
+  @keyframes popRight{0%{transform:scale(.97)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
+  @keyframes shake{15%{transform:translateX(-4px)}35%{transform:translateX(4px)}55%{transform:translateX(-3px)}75%{transform:translateX(2px)}100%{transform:none}}
+  @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ================= FILL (điền từ) ================= */
+  .fillarea{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px);align-items:stretch;width:100%}
+  .fillbtn{
+    align-self:center;font-family:inherit;font-weight:900;font-size:clamp(15px,1.4vw,21px);
+    padding:clamp(12px,1.6vh,18px) clamp(22px,2.4vw,40px);border-radius:16px;border:none;cursor:pointer;
+    color:#2a1500;background:linear-gradient(140deg,#ffd85e,#ffa42b);
+    box-shadow:0 8px 0 #b06b00, 0 16px 34px rgba(0,0,0,.3);transition:.15s
+  }
+  .fillbtn:hover{filter:brightness(1.06);transform:translateY(-2px)}
+  .fillbtn:active{transform:translateY(2px);box-shadow:0 4px 0 #b06b00}
+  .fillanswer{
+    display:none;border-radius:clamp(14px,1.3vw,20px);padding:clamp(16px,2.4vh,28px) clamp(18px,2vw,32px);
+    background:linear-gradient(180deg,#2be089,#12b465);
+    box-shadow:0 8px 0 #0a8f4e, 0 0 0 4px rgba(43,224,137,.35);
+    animation:popRight .34s ease;
+  }
+  .fillanswer small{
+    display:block;font-size:clamp(11px,1vw,14px);font-weight:900;letter-spacing:1px;
+    text-transform:uppercase;color:#063a22;opacity:.75;margin-bottom:6px
+  }
+  .fillanswer .val{font-size:clamp(20px,2.2vw,38px);font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.2)}
+
+  /* ================= BOTTOM ================= */
+  .bottombar{
+    flex:0 0 auto;display:flex;align-items:center;gap:clamp(8px,1vw,16px);
+    padding:clamp(6px,1vh,12px) clamp(10px,1.4vw,22px) clamp(8px,1.3vh,16px);
+  }
+  .hint{font-size:clamp(11px,1vw,14px);font-weight:700;color:rgba(255,255,255,.72)}
+  .hint kbd{
+    background:rgba(255,255,255,.2);border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:900;color:#fff
+  }
+  .streak{
+    display:none;align-items:center;gap:6px;font-weight:900;font-size:clamp(13px,1.2vw,17px);
+    padding:7px 14px;border-radius:999px;background:linear-gradient(140deg,#ff9a3c,#ff4d00);box-shadow:0 6px 18px rgba(255,77,0,.4)
+  }
+  .streak.on{display:inline-flex;animation:popRight .3s ease}
+  .spacer{flex:1}
+  .btn-next{
+    font-family:inherit;font-weight:900;font-size:clamp(14px,1.25vw,18px);cursor:pointer;
+    padding:clamp(11px,1.4vh,16px) clamp(20px,2vw,32px);border-radius:14px;border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.16);color:#fff;transition:.15s;display:none
+  }
+  .btn-next:hover{background:rgba(255,255,255,.3);transform:translateY(-2px)}
+
+  /* ================= OVERLAYS ================= */
+  .overlay{
+    position:fixed;inset:0;z-index:20;display:none;flex-direction:column;
+    align-items:center;justify-content:center;gap:clamp(12px,2vh,24px);
+    padding:clamp(16px,3vh,40px) clamp(16px,3vw,48px);
+    background:radial-gradient(1000px 700px at 50% -10%, rgba(139,62,247,.55), transparent 60%),
+               linear-gradient(140deg,#2b0d5e,#46178f 50%,#200a49);
+    overflow:auto;text-align:center
+  }
+  .overlay.show{display:flex;animation:up .3s ease both}
+  .overlay h1{
+    font-size:clamp(24px,3.4vw,54px);line-height:1.15;font-weight:900;letter-spacing:-.5px;
+    text-shadow:0 6px 24px rgba(0,0,0,.45)
+  }
+  .overlay h1 span{color:#ffd85e}
+  .overlay .sub{font-size:clamp(13px,1.2vw,18px);color:rgba(255,255,255,.78);font-weight:700}
+  .chapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,14px);width:100%;max-width:1080px;margin-top:6px}
+  @media(max-width:820px){ .chapgrid{grid-template-columns:1fr 1fr} }
+  .chapcard{
+    font-family:inherit;text-align:left;cursor:pointer;color:#fff;
+    border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px 16px;
+    background:rgba(255,255,255,.10);transition:.16s;backdrop-filter:blur(6px)
+  }
+  .chapcard:hover{background:rgba(255,255,255,.22);transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.3)}
+  .chapcard b{display:block;font-size:clamp(13px,1.15vw,17px);line-height:1.3;margin-bottom:4px}
+  .chapcard i{font-style:normal;font-size:clamp(11px,1vw,13px);color:rgba(255,255,255,.7);font-weight:800;letter-spacing:.5px}
+  .chapcard.all{background:linear-gradient(140deg,#ffd85e,#ffa42b);color:#3a2200;border-color:transparent}
+  .chapcard.all i{color:rgba(58,34,0,.7)}
+  .rowtools{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:6px}
+  .switch{display:inline-flex;align-items:center;gap:9px;font-size:clamp(12px,1.1vw,15px);font-weight:800;color:rgba(255,255,255,.85);cursor:pointer;user-select:none}
+  .switch input{appearance:none;width:42px;height:23px;border-radius:99px;background:rgba(255,255,255,.25);position:relative;cursor:pointer;transition:.2s}
+  .switch input:checked{background:linear-gradient(140deg,#ffd85e,#ffa42b)}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked::after{transform:translateX(19px)}
+
+  /* kết quả */
+  .bigscore{
+    font-size:clamp(64px,10vw,140px);font-weight:900;line-height:1;
+    background:linear-gradient(140deg,#ffd85e,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 10px 30px rgba(255,138,0,.5))
+  }
+  .resrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .rbtn{
+    font-family:inherit;font-weight:900;font-size:clamp(14px,1.25vw,18px);cursor:pointer;
+    padding:clamp(12px,1.5vh,17px) clamp(20px,2.2vw,34px);border-radius:15px;border:none;transition:.15s
+  }
+  .rbtn.p{background:linear-gradient(140deg,#ffd85e,#ffa42b);color:#3a2200;box-shadow:0 8px 0 #b06b00}
+  .rbtn.g{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+  .rbtn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  .resdetail{font-size:clamp(13px,1.2vw,17px);color:rgba(255,255,255,.85);font-weight:700}
+  .resdetail b.g{color:#5cf2a3} .resdetail b.r{color:#ff8fa1}
+
+  /* hiệu ứng điểm bay */
+  .floatscore{
+    position:fixed;z-index:30;pointer-events:none;font-weight:900;
+    font-size:clamp(24px,3vw,46px);color:#7dffb9;text-shadow:0 4px 18px rgba(0,0,0,.5);
+    animation:fly 1s ease-out forwards
+  }
+  @keyframes fly{0%{opacity:0;transform:translateY(10px) scale(.8)}25%{opacity:1;transform:translateY(-10px) scale(1.1)}100%{opacity:0;transform:translateY(-90px) scale(1)}}
+
+  /* =====================================================================
+     GIAO DIỆN 2: ĐIỆN THOẠI / TABLET  (tự động bật theo bề rộng màn hình)
+     ===================================================================== */
+  @media (max-width:860px), (max-height:560px){
+    body{overflow:hidden}
+    .topbar{
+      gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 4px;
+      flex-wrap:nowrap;
+    }
+    .pill{font-size:10.5px;padding:5px 9px;gap:5px}
+    .track{height:9px;min-width:34px}
+    .scorebox{font-size:13px;gap:4px}
+    .icobtn{width:34px;height:34px;border-radius:11px;font-size:14px}
+    #minusBtn{display:none}          /* điện thoại: bỏ nút thừa cho rộng */
+    .stage{gap:8px;padding:0 8px}
+    .qbox{max-height:42vh;border-radius:14px;padding:11px 13px}
+    .qmeta{margin-bottom:5px}
+    .qmeta .qnum{font-size:10.5px;letter-spacing:.5px}
+    .qtext{font-size:calc(clamp(16px,4.5vw,24px) * var(--fs,1));line-height:1.38}
+    .answers{grid-template-columns:1fr;gap:8px}
+    .ans{
+      min-height:52px;padding:10px 12px;gap:9px;border-radius:12px;
+      font-size:calc(clamp(14px,3.9vw,18.5px) * var(--fs,1));line-height:1.3;
+      box-shadow:0 5px 0 rgba(0,0,0,.26), 0 8px 18px rgba(0,0,0,.18);
+    }
+    .ans .shape{width:26px;height:26px;font-size:12px}
+    .ans .lbl{font-size:10px;padding:3px 6px;border-radius:6px}
+    .ans .badge{font-size:16px}
+    .ans:hover:not(.locked){transform:none;filter:none}
+    .fillbtn{font-size:15px;padding:12px 22px;width:100%}
+    .fillanswer{padding:14px 16px}
+    .fillanswer .val{font-size:calc(clamp(18px,5vw,26px) * var(--fs,1))}
+    .bottombar{padding:4px 8px calc(8px + env(safe-area-inset-bottom));gap:8px}
+    .hint{display:none}
+    .streak{font-size:12px;padding:5px 10px}
+    .btn-next{font-size:13.5px;padding:9px 16px}
+    .overlay{padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));gap:10px}
+    .overlay h1{font-size:clamp(19px,6vw,30px)}
+    .overlay .sub{font-size:12px}
+    .chapgrid{grid-template-columns:1fr 1fr;gap:8px}
+    .chapcard{padding:11px 12px;border-radius:13px}
+    .chapcard b{font-size:12.5px;margin-bottom:3px}
+    .chapcard i{font-size:10.5px}
+    .bigscore{font-size:clamp(56px,17vw,96px)}
+    .rbtn{font-size:13.5px;padding:11px 18px;width:100%}
+    .resrow{flex-direction:column;width:100%;max-width:340px}
+    .resdetail{font-size:12.5px;line-height:1.6}
+  }
+
+  /* Điện thoại nhỏ (dọc) */
+  @media (max-width:430px){
+    .chapgrid{grid-template-columns:1fr}
+    #tagChapter{display:none}
+    .icobtn{width:31px;height:31px;font-size:13px;border-radius:10px}
+    .scorebox{font-size:12px}
+    .pill{font-size:10px;padding:4px 8px}
+    .qbox{max-height:38vh}
+    .qtext{font-size:calc(clamp(15.5px,4.4vw,21px) * var(--fs,1))}
+    .ans{min-height:48px;font-size:calc(clamp(13.5px,3.8vw,17px) * var(--fs,1))}
+    .ans .shape{display:none}
+  }
+
+  /* Điện thoại nằm ngang: 2 cột đáp án cho khỏi phải cuộn */
+  @media (orientation:landscape) and (max-height:560px){
+    .topbar{padding:4px 8px}
+    .qbox{max-height:40vh;padding:8px 12px}
+    .qtext{font-size:calc(clamp(14px,2.4vh,19px) * var(--fs,1))}
+    .answers{grid-template-columns:1fr 1fr;gap:6px}
+    .ans{min-height:0;padding:6px 10px;font-size:calc(clamp(12.5px,2.2vh,16px) * var(--fs,1));box-shadow:0 3px 0 rgba(0,0,0,.26)}
+    .ans .shape{width:22px;height:22px;font-size:11px}
+    .bottombar{padding:2px 8px 6px}
+    .overlay h1{font-size:clamp(17px,4.4vh,24px)}
+    .chapgrid{grid-template-columns:repeat(4,1fr);gap:6px}
+    .chapcard{padding:8px 10px}
+  }
+
+  /* Máy tính bảng lớn / desktop hẹp */
+  @media (min-width:861px) and (max-width:1200px){
+    .qtext{font-size:calc(clamp(20px,2.3vw,32px) * var(--fs,1))}
+    .ans{font-size:calc(clamp(15px,1.35vw,24px) * var(--fs,1))}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <span class="pill gold" id="tagChapter">Chương 1</span>
+    <span class="pill" id="tagCounter">Câu 1/241</span>
+    <div class="track"><i id="bar"></i></div>
+    <div class="scorebox"><span class="dot">🏆</span><span id="scoreVal">0</span></div>
+    <button class="icobtn" id="fsBtn" title="Toàn màn hình (F)">⛶</button>
+    <button class="icobtn" id="minusBtn" title="Chữ nhỏ lại (-)">A−</button>
+    <button class="icobtn" id="plusBtn" title="Chữ to hơn (+)">A+</button>
+    <button class="icobtn" id="muteBtn" title="Bật / tắt âm thanh">🔊</button>
+    <button class="icobtn" id="homeBtn" title="Chọn chương">☰</button>
+  </div>
+
+  <div class="stage">
+    <div class="qbox" id="qbox">
+      <div class="qmeta">
+        <span class="qnum" id="qnum">Câu 1</span>
+        <span class="qnum" id="qtype" style="display:none;color:#c7a8ff">Điền từ</span>
+      </div>
+      <div class="qtext" id="question"></div>
+    </div>
+
+    <div class="answers" id="opts"></div>
+
+    <div class="fillarea" id="fillBox" style="display:none">
+      <button class="fillbtn" id="revealBtn">Hiện đáp án (Space)</button>
+      <div class="fillanswer" id="answerBox">
+        <small>Đáp án điền từ</small>
+        <div class="val" id="answerVal"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottombar">
+    <span class="streak" id="streakBox">🔥 <span id="streakVal">0</span> chuỗi đúng</span>
+    <span class="hint">Phím <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> hoặc <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> · <kbd>Enter</kbd> câu kế</span>
+    <span class="spacer"></span>
+    <button class="btn-next" id="nextBtn">Câu tiếp →</button>
+  </div>
+</div>
+
+<!-- ===== MÀN HÌNH CHỌN CHƯƠNG ===== -->
+<div class="overlay show" id="startScreen">
+  <h1>TRẮC NGHIỆM<br><span>TƯ TƯỞNG HỒ CHÍ MINH</span></h1>
+  <p class="sub">241 câu · 6 chương · đúng hiện xanh – sai hiện đỏ, tự chuyển câu</p>
+  <div class="chapgrid" id="chapgrid"></div>
+  <div class="rowtools">
+    <label class="switch"><input type="checkbox" id="shuffleChk" /> Xáo trộn câu hỏi</label>
+    <label class="switch"><input type="checkbox" id="soundChk" checked /> Âm thanh</label>
+  </div>
+</div>
+
+<!-- ===== MÀN HÌNH KẾT QUẢ ===== -->
+<div class="overlay" id="resultScreen">
+  <p class="sub" id="resTitle">Hoàn thành!</p>
+  <div class="bigscore" id="resScore">0%</div>
+  <p class="resdetail" id="resDetail"></p>
+  <div class="resrow">
+    <button class="rbtn p" id="againBtn">Làm lại từ đầu</button>
+    <button class="rbtn g" id="wrongBtn">Ôn câu sai</button>
+    <button class="rbtn g" id="chooseBtn">Chọn chương khác</button>
+  </div>
+</div>
+
+<!-- ===== NGÂN HÀNG CÂU HỎI ===== -->
+<script>
+<!-- ===== data-1.js ===== -->
+/* ===== CHƯƠNG 1 + CHƯƠNG 2 (phần 1) ===== */
+window.DATA = (window.DATA || []).concat([
+/* ---------------- CHƯƠNG 1 ---------------- */
+{c:1,q:'Tư tưởng Hồ Chí Minh là hệ thống quan điểm toàn diện và sâu sắc về những vấn đề cơ bản của [......], kết quả của sự vận dụng và phát triển sáng tạo [.....] vào điều kiện cụ thể của nước ta, kế thừa và phát triển các giá trị truyền thống tốt đẹp của dân tộc, tiếp thu tinh hoa văn hóa nhân loại; là tài sản tinh thần vô cùng to lớn và quý giá của Đảng và dân tộc ta, mãi mãi soi đường cho sự nghiệp cách mạng của nhân dân ta giành thắng lợi.',o:['Cách mạng Tháng Mười Nga / Chủ nghĩa Mác – Lênin','Cách mạng Việt Nam / Chủ nghĩa Mác – Lênin','Việt Nam / Chủ nghĩa Mác','Thế giới / Chủ nghĩa Mác'],a:1},
+{c:1,q:'Chọn đáp án đúng nhất:',o:['Tư tưởng Hồ Chí Minh là kết quả của sự vận dụng phát triển sáng tạo chủ nghĩa Mác – Lênin vào điều kiện thực tế của nước ta','Tư tưởng Hồ Chí Minh là kết quả của sự phát triển sáng tạo chủ nghĩa Mác – Lênin vào điều kiện thực tế của nước ta','Tư tưởng Hồ Chí Minh là kết quả của sự vận dụng và phát triển sáng tạo chủ nghĩa Mác – Lênin vào điều kiện cụ thể của nước ta','Tư tưởng Hồ Chí Minh là kết quả của sự sáng tạo chủ nghĩa Mác – Lênin vào điều kiện thực tế của nước ta'],a:2},
+{c:1,q:'Chỉ rõ tư tưởng Hồ Chí Minh có vị trí như thế nào trong hệ thống tư tưởng của Đảng Cộng sản Việt Nam?',o:['Là một bộ phận trong hệ thống tư tưởng của Đảng','Là bộ phận quan trọng trong hệ thống tư tưởng của Đảng','Là bộ phận rất quan trọng trong hệ thống tư tưởng của Đảng','Là bộ phận nền tảng, kim chỉ nam cho hành động của Đảng'],a:3},
+{c:1,q:'Hoàn thiện mệnh đề của Đảng được đưa ra trong Đại hội đại biểu toàn quốc lần thứ V: “Đảng phải đặc biệt coi trọng việc tổ chức học tập một cách có [....] tư tưởng, đạo đức, tác phong của Chủ tịch Hồ Chí Minh trong toàn Đảng”.',f:'hệ thống'},
+{c:1,q:'Trong nghiên cứu, học tập tư tưởng Hồ Chí Minh, không có sự tuyệt đối hóa mặt nào giữa lý luận và thực tiễn, thể hiện phương pháp luận nào trong nghiên cứu tư tưởng của Người?',o:['Thống nhất tính đảng và tính khoa học','Thống nhất lý luận và thực tiễn','Quan điểm lịch sử cụ thể','Quan điểm toàn diện và hệ thống'],a:1},
+{c:1,q:'UNESCO đã đưa ra Nghị quyết ghi nhận năm 1990 sẽ đánh dấu bao nhiêu năm kỷ niệm ngày sinh của Chủ tịch Hồ Chí Minh?',o:['80 năm','90 năm','100 năm','110 năm'],a:2},
+
+/* ---------------- CHƯƠNG 2 (1–25) ---------------- */
+{c:2,q:'Chọn đáp án đúng: Quốc tế Cộng sản (Quốc tế III) ra đời vào năm nào?',o:['1917','1918','1919','1920'],a:2},
+{c:2,q:'Lựa chọn đáp án đúng: Chủ nghĩa Tam dân là quan điểm của:',o:['Khổng Tử','Tôn Trung Sơn','Lão Tử','Mao Trạch Đông'],a:1},
+{c:2,q:'Năm 1919, Nguyễn Ái Quốc gửi đến Hội nghị Vécxây văn bản:',o:['Bản án chế độ thực dân Pháp','Bản yêu sách của các dân tộc thuộc địa','Bản yêu sách của nhân dân An Nam','Đường cách mệnh'],a:2},
+{c:2,q:'Lựa chọn đáp án đúng: Sau quá trình bôn ba tìm đường cứu nước, Hồ Chí Minh trở về Việt Nam ngày?',o:['21-8-1941','28-1-1941','21-9-1941','29-1-1941'],a:1},
+{c:2,q:'Làm rõ: ngày 19-12-1946, Hồ Chí Minh đã đọc trước quốc dân đồng bào tác phẩm:',o:['Tuyên ngôn độc lập','Lời kêu gọi toàn dân kháng chiến','Kháng chiến nhất định thắng lợi','Lời kêu gọi toàn quốc kháng chiến'],a:3},
+{c:2,q:'Chọn đáp án đúng: Trong “Tuyên ngôn độc lập” năm 1945, Hồ Chí Minh đã trích tác phẩm nào dưới đây?',o:['Tuyên ngôn nhân quyền và dân quyền của Cách mạng Pháp','Tuyên ngôn độc lập của Cách mạng Mỹ','Cả A và B đều đúng','Cả A và B đều sai'],a:2},
+{c:2,q:'Lựa chọn sự kiện đánh dấu hệ tư tưởng phong kiến ở Việt Nam tỏ ra lỗi thời trước các nhiệm vụ lịch sử?',o:['Phong trào Cần Vương thất bại','Phong trào Duy Tân thất bại','Thực dân Pháp tiến hành khai thác thuộc địa ở Việt Nam','Nhà Nguyễn ký Hiệp ước Patơnôtre với Pháp'],a:0},
+{c:2,q:'Phong trào cách mạng do Hoàng Hoa Thám lãnh đạo ở Yên Thế cuối thế kỷ XIX, đầu thế kỷ XX theo khuynh hướng gì?',o:['Dân chủ Tư sản','Phong kiến','Nông dân','Công nhân'],a:2},
+{c:2,q:'Cách mạng Tư sản Pháp đã đưa ra khẩu hiệu gì?',o:['Không có gì quý hơn độc lập tự do','Tự do – Bình đẳng – Bác ái','Tuyên ngôn nhân quyền','Tuyên ngôn độc lập'],a:1},
+{c:2,q:'Lựa chọn câu trả lời đúng: Sự kiện nào đánh dấu Hồ Chí Minh trở thành người cộng sản?',o:['Biểu quyết tán thành Quốc tế Cộng sản','Tham gia sáng lập Đảng Cộng sản Pháp','Biểu quyết tán thành Quốc tế Cộng sản, tham gia sáng lập Đảng Cộng sản Pháp','Sáng lập Đảng Cộng sản Việt Nam'],a:2},
+{c:2,q:'Tác phẩm “Bản án chế độ thực dân Pháp” viết bằng tiếng Pháp được xuất bản lần đầu tiên ở:',o:['Việt Nam','Pari','Quảng Châu','Liên Xô'],a:1},
+{c:2,q:'Chọn đáp án đúng. Yếu tố đóng vai trò cơ sở thế giới quan và phương pháp luận của tư tưởng Hồ Chí Minh là:',o:['Chủ nghĩa Mác – Lênin','Truyền thống văn hóa dân tộc','Chủ nghĩa yêu nước Việt Nam','Chủ nghĩa nhân văn'],a:0},
+{c:2,q:'Chỉ rõ các giai cấp mới xuất hiện ở Việt Nam trong đầu thế kỷ XX là:',o:['Công nhân và tư sản','Tư sản','Công nhân','Phong kiến'],a:0},
+{c:2,q:'Chọn đáp án đúng: Tác phẩm nào dưới đây được in từ các bài giảng của Hồ Chí Minh cho các lớp tập huấn ở Quảng Châu của Hội Việt Nam Cách mạng Thanh niên?',o:['Nhật ký trong tù','Đường cách mệnh','Bản án chế độ thực dân Pháp','Cương lĩnh chính trị đầu tiên của Đảng'],a:1},
+{c:2,q:'Chỉ ra đáp án đúng: Tác phẩm của Hồ Chí Minh nhằm tố cáo tội ác của thực dân Pháp ở Đông Dương?',o:['Bản án chế độ thực dân Pháp','Lời kêu gọi toàn quốc kháng chiến','Đường cách mệnh','Nhật ký trong tù'],a:0},
+{c:2,q:'Đâu là giai đoạn Nguyễn Ái Quốc tìm ra con đường cứu nước cho dân tộc Việt Nam?',o:['Thời kỳ trước năm 1911','Thời kỳ 1911 – 1920','Thời kỳ 1920 – 1930','Thời kỳ 1930 – 1941'],a:1},
+{c:2,q:'Chọn câu trả lời đúng. Thời kỳ Nguyễn Ái Quốc hình thành những nội dung cơ bản tư tưởng về cách mạng Việt Nam:',o:['Thời kỳ trước năm 1911','Thời kỳ 1911 – 1920','Thời kỳ 1920 – 1930','Thời kỳ 1930 – 1941'],a:2},
+{c:2,q:'Phong trào khởi nghĩa nông dân Yên Thế ở Việt Nam cuối thế kỷ XIX đầu thế kỷ XX diễn ra vào thời gian nào?',o:['1885 – 1888','1884 – 1913','1905 – 1909','1906 – 1908'],a:1},
+{c:2,q:'Phong trào Cần Vương ở Việt Nam cuối thế kỷ XIX, đầu thế kỷ XX diễn ra vào thời gian nào?',o:['1885 – 1888','1884 – 1913','1905 – 1909','1906 – 1908'],a:0},
+{c:2,q:'Phong trào Duy Tân ở Việt Nam cuối thế kỷ XIX, đầu thế kỷ XX diễn ra vào thời gian nào?',o:['1885 – 1888','1884 – 1913','1905 – 1909','1906 – 1908'],a:3},
+{c:2,q:'Biện luận để tìm ra đáp án đúng. Sự kiện nào đánh dấu chủ nghĩa xã hội trở thành hiện thực trên thế giới?',o:['Cách mạng tháng Tám năm 1945 thành công','Cách mạng Tháng Mười Nga thành công','Cách mạng Tân Hợi Trung Quốc thành công','Cách mạng Pháp thành công'],a:1},
+{c:2,q:'Phong trào cách mạng nào ở Trung Quốc thành công vào giai đoạn đầu thế kỷ XX?',o:['Cách mạng Tân Hợi','Phong trào Canh Tân','Phong trào cách mạng dân chủ Tư sản','Cách mạng kiểu mới'],a:0},
+{c:2,q:'Mặt trận nào ở Việt Nam ra đời vào ngày 19/5/1941?',o:['Mặt trận dân tộc giải phóng','Mặt trận dân chủ Đông Dương','Mặt trận Việt Minh','Mặt trận Tổ quốc Việt Nam'],a:2},
+{c:2,q:'Suy luận để chọn đáp án đúng: Chủ trương “cầu ngoại viện, dùng bạo lực để khôi phục độc lập” đầu thế kỷ XX là chủ trương của ai?',o:['Phan Châu Trinh','Lương Văn Can','Phan Bội Châu','Nguyễn An Ninh'],a:2},
+{c:2,q:'Chọn phương án trả lời đúng. Phong trào cách mạng do Lương Văn Can, Nguyễn Quyền và một số nhân sĩ phát động từ tháng 3 đến tháng 11/1907 là phong trào:',o:['Việt Nam Quốc dân Đảng','Đông Kinh Nghĩa Thục','Phong trào nông dân Yên Thế','Phong trào dân chủ Tư sản'],a:1}
+]);
+
+<!-- ===== data-2.js ===== -->
+/* ===== CHƯƠNG 2 (phần 2: câu 26–60) ===== */
+window.DATA = (window.DATA || []).concat([
+{c:2,q:'Lựa chọn câu trả lời đúng. Cách mạng Tháng Mười Nga năm 1917 đã đánh đổ giai cấp nào?',o:['Giai cấp chủ nô và địa chủ phong kiến','Giai cấp vô sản và tư sản','Giai cấp tư sản và chủ nô','Giai cấp tư sản và địa chủ phong kiến'],a:3},
+{c:2,q:'Chọn phương án trả lời chính xác. Tổ chức ra đời vào tháng 3/1919 là:',o:['Đảng Cộng sản Pháp','Quốc tế Cộng sản','Hội dân tộc các thuộc địa ở Pháp','Mặt trận Việt Minh'],a:1},
+{c:2,q:'Chọn phương án trả lời đúng để hoàn thiện mệnh đề: “[......] là giá trị xuyên suốt trong những truyền thống tốt đẹp của dân tộc Việt Nam”.',o:['Tinh thần yêu nước','Lòng dũng cảm','Chủ nghĩa yêu nước','Chủ nghĩa nhân đạo'],a:2},
+{c:2,q:'Lựa chọn phương án trả lời đúng. Hồ Chí Minh khẳng định: “Nước Việt Nam có quyền được hưởng [.....]”.',o:['tự do độc lập','tự do và độc lập','độc lập tự do','độc lập và tự do'],a:1},
+{c:2,q:'Chọn câu trả lời đúng. Nguồn gốc lý luận hình thành tư tưởng Hồ Chí Minh là:',o:['Chủ nghĩa Mác – Lênin, tinh hoa văn hóa của nhân loại','Giá trị truyền thống tốt đẹp của dân tộc Việt Nam','Tình hình Việt Nam và thế giới giai đoạn cuối thế kỷ XIX, đầu thế kỷ XX','Cả A và B'],a:3},
+{c:2,q:'Theo tư tưởng Hồ Chí Minh thì nhân tố nào là vốn quý nhất, là nhân tố quyết định thành công của cách mạng?',o:['Đảng, Nhà nước và nhân dân','Công nhân, nông dân','Con người','Cả A và B'],a:2},
+{c:2,q:'Lựa chọn câu trả lời đúng. Hồ Chí Minh đã kế thừa tư tưởng gì của Phật giáo?',o:['Công bằng, bác ái, nhân, nghĩa, lễ, trí, dũng, tín, liêm','Từ bi, vị tha, yêu thương con người','Độc lập, tự do, mưu cầu hạnh phúc','Cả A, B, C đều đúng'],a:1},
+{c:2,q:'Hãy chọn câu trả lời đúng nhất. Hồ Chí Minh khẳng định “Chỉ có những người [....] chân chính mới thu được những điều hiểu biết quý báu của các đời trước để lại”.',o:['cách mạng','yêu nước','cách mạng yêu nước','tự do'],a:0},
+{c:2,q:'Chọn phương án trả lời đúng. Tiếp thu tư tưởng của Đạo giáo, Hồ Chí Minh đã kêu gọi nhân dân ta:',o:['“Kháng chiến kiến quốc”','“Tết trồng cây”','“Sống tốt đời, đẹp đạo”','Cả A, B, C đều đúng'],a:2},
+{c:2,q:'Hãy điền từ còn thiếu để có nhận định đúng. Hồ Chí Minh khẳng định “Chỉ có [.....] là dũng cảm nhất, cách mạng nhất, luôn luôn gan góc đương đầu với bọn đế quốc thực dân”.',f:'giai cấp công nhân'},
+{c:2,q:'Hoàn tất đoạn trích trong bản Tuyên ngôn độc lập của Hồ Chí Minh: “Toàn thể [.......] quyết đem tất cả tinh thần và lực lượng, tính mạng và của cải để giữ vững quyền tự do và độc lập ấy”.',f:'dân tộc Việt Nam'},
+{c:2,q:'Xây dựng đáp án đúng cho câu nói của Hồ Chí Minh: “Bây giờ học thuyết nhiều, chủ nghĩa nhiều, nhưng chủ nghĩa chân chính nhất, chắc chắn nhất, cách mạng nhất là […...]”.',f:'chủ nghĩa Mác – Lênin'},
+{c:2,q:'Điền từ đúng vào khẳng định của Hồ Chí Minh: “Cách mạng Việt Nam phải có [....] với chủ nghĩa Mác – Lênin làm cốt để lãnh đạo”.',f:'Đảng Cộng sản'},
+{c:2,q:'Hoàn thiện nội dung tư tưởng Hồ Chí Minh trong đoạn trích sau: “[.....] tôi hết lòng hết sức phục vụ Tổ quốc, phục vụ cách mạng, phục vụ nhân dân”.',f:'Suốt đời'},
+{c:2,q:'Điền từ còn thiếu để hoàn thiện tư tưởng Hồ Chí Minh: “Nay dù phải từ biệt [.....] này, tôi không có điều gì phải hối hận, chỉ tiếc là tiếc rằng không được phục vụ lâu hơn nữa, nhiều hơn nữa”.',f:'thế giới'},
+{c:2,q:'Hoàn thiện lời khẳng định của Hồ Chí Minh trong Hội nghị Ban Chấp hành Trung ương Đảng: “Trong lúc này quyền lợi dân tộc [......] cao hơn hết thảy”.',f:'giải phóng'},
+{c:2,q:'Hoàn thiện khẳng định của Hồ Chí Minh trong Hội nghị Ban Chấp hành Trung ương Đảng (5/1941): “Chúng ta phải [....] lại đánh đổ bọn đế quốc và bọn Việt gian đặng cứu giống nòi ra khỏi nước sôi lửa bỏng”.',f:'đoàn kết'},
+{c:2,q:'Chọn từ đúng để điền vào mệnh đề. Hồ Chí Minh nhận định: “Học thuyết [....] có ưu điểm là sự tu dưỡng đạo đức cá nhân”.',f:'Nho giáo (Khổng giáo)'},
+{c:2,q:'Chỉ ra đâu là cơ sở hình thành thế giới quan và phương pháp luận của Hồ Chí Minh?',o:['Phẩm chất đạo đức, năng lực','Tinh hoa văn hóa nhân loại','Chủ nghĩa Mác – Lênin','Truyền thống tốt đẹp của dân tộc Việt Nam'],a:2},
+{c:2,q:'Điền từ để hoàn thiện mệnh đề: “Hồ Chí Minh thành lập Đảng Cộng sản Việt Nam với [......] chính trị đúng đắn và sáng tạo đã chấm dứt cuộc khủng hoảng về đường lối cứu nước”.',f:'cương lĩnh'},
+{c:2,q:'Chủ trương “Khai dân trí, chấn dân khí, hậu dân sinh” đầu thế kỷ XX là chủ trương của ai?',o:['Nguyễn An Ninh','Phan Bội Châu','Lương Văn Can','Phan Châu Trinh'],a:3},
+{c:2,q:'Cân nhắc để có đáp án đúng. Nội dung sau được trích trong tác phẩm nào của Hồ Chí Minh: “Suốt đời tôi hết lòng hết sức phục vụ Tổ quốc, phục vụ cách mạng, phục vụ nhân dân. Nay dù phải từ biệt thế giới này, tôi không có điều gì phải hối hận, chỉ tiếc là tiếc rằng không được phục vụ lâu hơn nữa, nhiều hơn nữa”.',o:['Sửa đổi lối làm việc','Kính cáo đồng bào','Di chúc','Cả ba đáp án đều sai'],a:2},
+{c:2,q:'Lựa chọn phương án trả lời đúng. Hồ Chí Minh khẳng định: “Chúng tôi giành được thắng lợi đó trước hết là nhờ cái vũ khí không gì thay thế được là [.....]”.',o:['đoàn kết dân tộc','liên minh giai cấp','chủ nghĩa Mác – Lênin','tinh thần yêu nước'],a:2},
+{c:2,q:'Chỉ ra phương án trả lời đúng. Chánh cương vắn tắt, Sách lược vắn tắt, Chương trình tóm tắt do Nguyễn Ái Quốc soạn thảo năm 1930 được gọi là:',o:['Cương lĩnh chính trị đầu tiên của Đảng Cộng sản Việt Nam','Luận cương chính trị đầu tiên của Đảng Cộng sản Việt Nam','Đường lối chính trị đầu tiên của Đảng Cộng sản Việt Nam','Tuyên ngôn độc lập'],a:0},
+{c:2,q:'Lựa chọn câu trả lời đúng. Hồ Chí Minh mong muốn “Toàn Đảng, toàn dân ta đoàn kết phấn đấu, xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh, và góp phần xứng đáng vào sự nghiệp cách mạng thế giới”. Tư tưởng này được Người đưa ra trong văn kiện nào?',o:['Đường cách mệnh','Bản án chế độ thực dân Pháp','Cả A và B','Di chúc'],a:3},
+{c:2,q:'Chọn phương án trả lời đúng. Cơ sở lý luận nào quyết định bước phát triển mới về chất trong tư tưởng Hồ Chí Minh?',o:['Tinh hoa văn hóa nhân loại','Truyền thống tốt đẹp của dân tộc Việt Nam','Chủ nghĩa Mác – Lênin','Cả A, B, C đều đúng'],a:2},
+{c:2,q:'Hoàn thiện nội dung tư tưởng Hồ Chí Minh về hợp tác quốc tế bằng cách điền từ đúng vào khẳng định sau: “Làm bạn với tất cả mọi nước [.....] và không gây thù oán với ai”.',f:'dân chủ'},
+{c:2,q:'Thực dân Pháp chính thức nổ súng xâm lược nước ta năm nào?',o:['1830','1858','1930','1945'],a:1},
+{c:2,q:'Phong trào khởi nghĩa nông dân Yên Thế do ai lãnh đạo?',o:['Phan Bội Châu','Phan Đình Phùng','Trương Định','Hoàng Hoa Thám'],a:3},
+{c:2,q:'Phong trào Đông Du do ai khởi xướng?',o:['Phan Bội Châu','Phan Đình Phùng','Nguyễn Thiện Thuật','Phan Châu Trinh'],a:0},
+{c:2,q:'Hồ Chí Minh kế thừa và phát triển tư tưởng từ bi, vị tha, yêu thương con người, khuyến khích làm việc thiện, chống lại điều ác của:',o:['Đạo giáo','Nho giáo','Phật giáo','Chủ nghĩa Tam dân'],a:2},
+{c:2,q:'Hồ Chí Minh làm thầy giáo dạy học ở Trường Dục Thanh (Phan Thiết) năm nào?',o:['1908','1910','1911','1917'],a:1},
+{c:2,q:'Hồ Chí Minh tham gia sáng lập Đảng Cộng sản Pháp, trở thành người cộng sản Việt Nam đầu tiên vào thời gian nào?',o:['6/1911','3/1919','7/1920','12/1920'],a:3},
+{c:2,q:'Tổ chức nào được thành lập vào ngày 19/5/1941?',o:['Việt Nam Tuyên truyền Giải phóng quân','Mặt trận Việt Minh','An Nam Cộng sản Đảng','Đông Dương Cộng sản Đảng'],a:1},
+{c:2,q:'Hồ Chí Minh nêu ra chân lý “Không có gì quý hơn độc lập, tự do” trong văn bản nào?',o:['Lời kêu gọi đồng bào và chiến sĩ cả nước','Lời kêu gọi toàn quốc kháng chiến','Tuyên ngôn độc lập','Di chúc'],a:0}
+]);
+
+<!-- ===== data-3.js ===== -->
+/* ===== CHƯƠNG 3 (phần 1: câu 1–30) ===== */
+window.DATA = (window.DATA || []).concat([
+{c:3,q:'Chỉ rõ câu nói “Toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mạng và của cải để giữ vững quyền tự do, độc lập ấy” của Hồ Chí Minh được trích trong tác phẩm nào?',o:['Thư kêu gọi Tổng khởi nghĩa','Tuyên ngôn độc lập','Thư gửi đồng bào Nam Bộ','Lời kêu gọi toàn quốc kháng chiến'],a:1},
+{c:3,q:'Chủ nghĩa dân tộc theo Hồ Chí Minh là: Chủ nghĩa yêu nước và tinh thần dân tộc chân chính. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:3,q:'Trong tư tưởng Hồ Chí Minh: Giải phóng dân tộc là vấn đề trên hết, trước hết; độc lập dân tộc gắn liền với [.....]',o:['chủ nghĩa xã hội','chủ nghĩa dân tộc','chủ nghĩa tư bản','chủ nghĩa quốc tế trong sáng'],a:0},
+{c:3,q:'Lựa chọn đáp án đúng. Nguyễn Ái Quốc gửi bản “Yêu sách của nhân dân An Nam” đến Hội nghị Vécxây vào thời gian nào?',o:['18/6/1917','18/6/1918','18/6/1919','18/6/1920'],a:2},
+{c:3,q:'Lựa chọn phương án đúng điền vào chỗ trống: “Nói một cách tóm tắt, mộc mạc, chủ nghĩa xã hội trước hết làm cho nhân dân lao động thoát nạn bần cùng, làm cho mọi người có [….], được ấm no và sống một cuộc đời hạnh phúc”.',o:['cơm ăn áo mặc','học hành','công ăn việc làm','cuộc sống ấm no'],a:0},
+{c:3,q:'Chọn câu trả lời đúng để hoàn tất khẳng định của Hồ Chí Minh: “để phục vụ sự nghiệp cách mạng xã hội chủ nghĩa thì […] phải xã hội chủ nghĩa về nội dung và dân tộc về hình thức”.',o:['xã hội','văn hóa','kinh tế','chính trị'],a:1},
+{c:3,q:'Hoàn thiện tư tưởng của Hồ Chí Minh: “yếu tố làm cho chủ nghĩa xã hội bị kìm hãm, triệt tiêu, trì trệ, không có sức hấp dẫn đó là […..]”.',o:['chủ nghĩa cá nhân','chủ nghĩa đế quốc','chủ nghĩa tư bản','giặc ngoại xâm'],a:0},
+{c:3,q:'Chỉ ra phương án đúng cho quan điểm của Hồ Chí Minh về mối quan hệ giữa nội lực và ngoại lực trong xây dựng CNXH ở Việt Nam?',o:['Hồ Chí Minh coi nội lực là quyết định','Hồ Chí Minh coi ngoại lực là quyết định','Hồ Chí Minh coi nội lực và ngoại lực là như nhau','Hồ Chí Minh coi nội lực là quyết định nhất, coi ngoại lực là rất quan trọng'],a:3},
+{c:3,q:'Hoàn thiện tư tưởng của Hồ Chí Minh: “Muốn cứu nước và giải phóng dân tộc không có con đường nào khác con đường [....]”.',o:['cách mạng vô sản','cách mạng thuộc địa','cách mạng tư sản','cách mạng nhân quyền'],a:0},
+{c:3,q:'Lựa chọn phương án đúng: Quan điểm của Hồ Chí Minh về bước đi xây dựng chủ nghĩa xã hội ở Việt Nam: “Ta xây dựng chủ nghĩa xã hội từ hai bàn tay trắng đi lên thì khó khăn còn nhiều và lâu dài”, “Phải làm dần dần”, “không thể [……]”.',o:['làm nhanh','vội vàng được','một sớm một chiều','trông cậy mãi vào các nước bạn'],a:2},
+{c:3,q:'Chọn đáp án đúng. Theo Nguyễn Ái Quốc, cách mạng giải phóng dân tộc trong thời đại mới muốn giành được thắng lợi phải đi theo:',o:['cách mạng tư sản','cách mạng phong kiến','con đường cách mạng vô sản','con đường cứu nước mà các bậc tiền bối đã đi'],a:2},
+{c:3,q:'Tạo nên đáp án đúng bằng cách điền từ vào chỗ trống. Theo Hồ Chí Minh “Việt Nam đi lên chủ nghĩa xã hội từ một nước thuộc địa nửa phong kiến […]”.',o:['băng qua giai đoạn phát triển tư bản chủ nghĩa','bỏ qua chế độ tư bản chủ nghĩa','xuyên qua tư bản chủ nghĩa','lược qua giai đoạn phát triển tư bản chủ nghĩa'],a:1},
+{c:3,q:'Chọn phương án trả lời đúng. Mục tiêu chính trị: “Đánh đổ đế quốc chủ nghĩa Pháp và bọn phong kiến; Làm cho nước Nam được hoàn toàn độc lập”, được Hồ Chí Minh trình bày trong văn kiện nào?',o:['Tuyên ngôn độc lập (1945)','Lời kêu gọi toàn quốc kháng chiến (1946)','Chánh cương vắn tắt của Đảng (1930)','Cả A, B, C đều sai'],a:2},
+{c:3,q:'Lựa chọn câu trả lời đúng. Hồ Chí Minh đã viện dẫn luận điểm “Người ta sinh ra tự do và bình đẳng về quyền lợi, và phải luôn luôn được tự do và bình đẳng về quyền lợi”. Luận điểm này là của:',o:['Cách mạng Tháng Mười Nga 1917','Tuyên ngôn nhân quyền và dân quyền của Cách mạng Pháp','Cương lĩnh dân tộc của Lênin','Cách mạng Tân Hợi ở Trung Quốc'],a:1},
+{c:3,q:'Lựa chọn phương án trả lời đúng để hoàn thiện khẳng định của Hồ Chí Minh: “Nước độc lập mà dân không hưởng hạnh phúc tự do, thì [...] cũng chẳng có nghĩa lý gì”.',o:['độc lập','tự do','giải phóng','Cả A, B, C đều đúng'],a:0},
+{c:3,q:'Hoàn tất nhận định của Hồ Chí Minh: “Chỉ có giải phóng giai cấp vô sản thì mới giải phóng được dân tộc, cả hai cuộc giải phóng này chỉ có thể là sự nghiệp của [….]”.',o:['chủ nghĩa dân tộc','chủ nghĩa cộng sản','chủ nghĩa cộng sản và của cách mạng thế giới','cách mạng thế giới'],a:2},
+{c:3,q:'Điền từ đúng để hoàn thiện tư tưởng Hồ Chí Minh về độc lập gắn liền với tự do, hạnh phúc cho nhân dân: “Tôi chỉ có một sự ham muốn, ham muốn tột bậc, là làm sao cho nước ta được hoàn toàn [...], dân ta được hoàn toàn tự do, đồng bào ta ai cũng có cơm ăn áo mặc, ai cũng được học hành”.',f:'độc lập'},
+{c:3,q:'Chỉ rõ theo Hồ Chí Minh, mâu thuẫn cơ bản của thời kỳ quá độ lên chủ nghĩa xã hội ở Việt Nam là gì?',o:['Mâu thuẫn giữa nghèo đói sau chiến tranh với đòi hỏi nâng cao đời sống nhân dân','Mâu thuẫn giữa nhu cầu phát triển cao của đất nước theo xu hướng tiến bộ với thực trạng kinh tế – xã hội quá thấp kém của nước ta','Mâu thuẫn giữa ổn định xã hội và sự phá hoại của các thế lực thù địch','Mâu thuẫn giữa trình độ khoa học kỹ thuật của ta thấp kém và nhu cầu hội nhập kinh tế thế giới'],a:1},
+{c:3,q:'Xem xét để tìm ra phương án đúng. Theo Hồ Chí Minh: Cách mạng giải phóng dân tộc phải được tiến hành bằng:',o:['phương pháp hòa bình','phương pháp bạo lực cách mạng','phương pháp dân chủ','cả ba phương án trên đều đúng'],a:1},
+{c:3,q:'Chỉ ra phương án đúng. Theo Hồ Chí Minh, vai trò lãnh đạo của giai cấp công nhân trong cách mạng Việt Nam do yếu tố nào quy định?',o:['Do kinh nghiệm của phong trào công nhân thế giới','Do ý muốn của Đảng Cộng sản','Do ý muốn của giai cấp công nhân','Do địa vị kinh tế – chính trị – xã hội khách quan của giai cấp công nhân'],a:3},
+{c:3,q:'Chọn phương án đúng. Theo Hồ Chí Minh, đặc trưng kinh tế nổi bật nhất của chủ nghĩa xã hội là gì?',o:['Khoa học – kỹ thuật','Sở hữu về của cải','Cơ cấu công – nông nghiệp hợp lý','Sở hữu xã hội về tư liệu sản xuất'],a:3},
+{c:3,q:'Chọn đáp án đúng về mối quan hệ giữa độc lập dân tộc và chủ nghĩa xã hội:',o:['Độc lập dân tộc là cơ sở, tiền đề để tiến lên chủ nghĩa xã hội','Chủ nghĩa xã hội là điều kiện để đảm bảo nền độc lập dân tộc vững chắc','Cả A và B đều đúng','Không có đáp án đúng'],a:2},
+{c:3,q:'Khi xác định về “bước đi” xây dựng CNXH ở Việt Nam, Hồ Chí Minh chỉ rõ “tiến nhanh, tiến mạnh, tiến vững chắc lên chủ nghĩa xã hội” không có nghĩa là […], “đốt cháy giai đoạn”, chủ quan, duy ý chí, mà phải làm vững chắc từng bước, phù hợp với điều kiện thực tế.',o:['làm nhanh, làm vội','làm bừa','không đếm xỉa gì đến thực trạng nghèo nàn lạc hậu của nước ta','làm bừa, làm ẩu'],a:3},
+{c:3,q:'Chỉ rõ nguyên tắc phân phối chủ yếu trong chủ nghĩa xã hội theo quan điểm của Hồ Chí Minh là gì?',o:['Phân phối theo lao động','Làm theo năng lực, hưởng theo nhu cầu','Phân phối bình quân cho tất cả mọi người','Kết hợp cả A, B và C'],a:0},
+{c:3,q:'Lựa chọn đáp án đúng. Theo quan điểm của Hồ Chí Minh về chủ thể xây dựng chủ nghĩa xã hội là:',o:['Chủ nghĩa xã hội là công trình tập thể của nhân dân dưới sự lãnh đạo của Đảng Cộng sản','Xã hội xã hội chủ nghĩa có trình độ phát triển cao về văn hóa và đạo đức, đảm bảo sự công bằng, hợp lý trong các quan hệ xã hội','Xã hội xã hội chủ nghĩa là xã hội có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về tư liệu sản xuất','Xã hội xã hội chủ nghĩa là xã hội do nhân dân làm chủ'],a:0},
+{c:3,q:'Chọn phương án đúng. Theo Hồ Chí Minh, mục tiêu về kinh tế trong xây dựng chủ nghĩa xã hội ở Việt Nam là?',o:['Phải xây dựng được nền kinh tế phát triển cao gắn bó mật thiết với mục tiêu về chính trị','Phải xây dựng nền kinh tế tự cấp tự túc','Phải xây dựng nền kinh tế tách rời mục tiêu chính trị','Tất cả các đáp án trên đều đúng'],a:0},
+{c:3,q:'Hoàn thiện câu nói của Hồ Chí Minh trong Tuyên ngôn độc lập: “Tất cả các dân tộc trên thế giới đều sinh ra [...], dân tộc nào cũng có quyền sống, quyền sung sướng và quyền [....]”.',o:['bình đẳng / bác ái','sống / hạnh phúc','tự do / hạnh phúc','bình đẳng / tự do'],a:3},
+{c:3,q:'Hoàn thiện câu nói trong Thư kêu gọi Tổng khởi nghĩa của Hồ Chí Minh: “Giờ quyết định cho vận mệnh dân tộc ta đã đến. Toàn quốc đồng bào hãy đứng dậy đem sức ta mà tự [……] cho ta”.',f:'giải phóng'},
+{c:3,q:'Chỉ rõ phương án trả lời đúng. Quan niệm của Hồ Chí Minh về đặc trưng bản chất của chủ nghĩa xã hội ở Việt Nam trên lĩnh vực chính trị: “Chế độ chính trị [........]”.',o:['xã hội chủ nghĩa','dân chủ nhân dân','Đảng lãnh đạo','do nhân dân làm chủ'],a:1},
+{c:3,q:'Suy luận để tìm ra phương án trả lời đúng. Theo Hồ Chí Minh, khi bước vào thời kỳ quá độ lên chủ nghĩa xã hội, nước ta có đặc điểm lớn nhất là gì?',o:['Nước nhà đã độc lập thống nhất','Các nước xã hội chủ nghĩa giúp đỡ vật chất và tinh thần','Nước ta đã có một số cơ sở vật chất của chủ nghĩa tư bản ở miền Nam sau giải phóng','Nước ta từ một nước nông nghiệp lạc hậu tiến lên chủ nghĩa xã hội không kinh qua giai đoạn phát triển tư bản chủ nghĩa'],a:3}
+]);
+
+<!-- ===== data-4.js ===== -->
+/* ===== CHƯƠNG 3 (phần 2: câu 31–60) ===== */
+window.DATA = (window.DATA || []).concat([
+{c:3,q:'Phân tích để đưa ra câu trả lời đúng. Theo Hồ Chí Minh, động lực của cách mạng là các giai cấp:',o:['công nhân – tư sản','nông dân – tiểu tư sản','công nhân – nông dân','nông dân – tư sản'],a:2},
+{c:3,q:'Chỉ ra đáp án đúng cho khẳng định của Hồ Chí Minh: Cách mạng giải phóng dân tộc ở thuộc địa có thể:',o:['giành thắng lợi trước cách mạng vô sản ở chính quốc','phụ thuộc vào cách mạng vô sản ở chính quốc','đi tắt đón đầu so với cách mạng vô sản ở chính quốc','giành thắng lợi sau cách mạng vô sản ở chính quốc'],a:0},
+{c:3,q:'Khái quát hóa để chỉ ra đáp án đúng. Theo Hồ Chí Minh, mục tiêu về chế độ chính trị trong xây dựng chủ nghĩa xã hội ở Việt Nam là:',o:['phải xây dựng chế độ quân chủ','phải xây dựng chế độ nhân văn','phải xây dựng chế độ dân chủ tư sản','phải xây dựng chế độ dân chủ'],a:3},
+{c:3,q:'Hoàn thiện tư tưởng Hồ Chí Minh về cách mạng giải phóng dân tộc: “Muốn cứu nước và giải phóng dân tộc không có con đường nào khác là con đường [.....]”.',f:'cách mạng vô sản'},
+{c:3,q:'Hoàn thiện lời khẳng định của Hồ Chí Minh về vai trò của dân: “cách mệnh là việc của cả [...] chứ không phải việc của một hai người”.',f:'toàn dân'},
+{c:3,q:'Hồ Chí Minh yêu cầu: “Chúng ta phải thực hiện ngay: Làm cho dân có ăn / Làm cho dân có mặc / Làm cho dân có chỗ ở / Làm cho dân được học hành”. Yêu cầu này được Người đưa ra trong thời điểm nào?',o:['Sau khi Đảng Cộng sản Việt Nam ra đời (1930)','Sau thắng lợi của Cách mạng tháng Tám năm 1945','Sau chiến thắng Điện Biên Phủ năm 1954','Sau giải phóng miền Nam 1975'],a:1},
+{c:3,q:'Chỉ rõ Hồ Chí Minh đứng trên quan điểm nào để giải quyết vấn đề dân tộc?',o:['Quan điểm của giai cấp công nhân','Quan điểm quốc gia dân tộc','Quan điểm chủng tộc','Cả B và C'],a:0},
+{c:3,q:'Lựa chọn để có đáp án đúng: Theo Hồ Chí Minh, con đường phát triển của dân tộc Việt Nam là:',o:['đi lên chủ nghĩa tư bản','làm tư sản dân quyền cách mạng','thổ địa cách mạng','làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản'],a:3},
+{c:3,q:'Điền từ còn thiếu vào khẳng định của Hồ Chí Minh trong Tuyên ngôn độc lập năm 1945: “Toàn thể dân tộc Việt Nam quyết đem tất cả [....] và lực lượng, tính mệnh và của cải để giữ vững quyền tự do và độc lập ấy”.',f:'tinh thần'},
+{c:3,q:'Hoàn thiện luận điểm của Hồ Chí Minh trong Lời kêu gọi toàn quốc kháng chiến: “Không! Chúng ta thà hy sinh tất cả, chứ [....] không chịu mất nước, nhất định không chịu làm nô lệ”.',f:'quyết'},
+{c:3,q:'Chọn phương án trả lời đúng. Hồ Chí Minh đã nêu lên một chân lý thời đại, một tuyên ngôn bất hủ “Không có gì quý hơn độc lập, tự do” vào thời điểm nào?',o:['Tuyên ngôn độc lập 1945','Chiến thắng Điện Biên Phủ 1954','Mỹ tiến hành “Chiến tranh cục bộ” năm 1965','Giải phóng miền Nam 1975'],a:2},
+{c:3,q:'Điền từ còn thiếu để có luận điểm đúng. Hồ Chí Minh bộc bạch: “Tôi chỉ có một sự ham muốn, ham muốn tột bậc, là làm sao cho nước ta được hoàn toàn độc lập, dân ta được hoàn toàn tự do, [....] ai cũng có cơm ăn áo mặc, ai cũng được học hành”.',f:'đồng bào ta'},
+{c:3,q:'Hoàn thiện luận điểm của Hồ Chí Minh trong Thư gửi đồng bào Nam Bộ: “Đồng bào Nam Bộ là [...] nước Việt Nam. Sông có thể cạn, núi có thể mòn, song chân lý ấy không bao giờ thay đổi”.',f:'máu thịt'},
+{c:3,q:'Điền từ vào lời khẳng định của Hồ Chí Minh được đưa ra vào tháng 2/1958: “Nước Việt Nam là một, [...] Việt Nam là một”.',f:'dân tộc'},
+{c:3,q:'Điền từ còn thiếu để hoàn thiện tư tưởng Hồ Chí Minh về cách mạng giải phóng dân tộc: “Giải phóng dân tộc gắn với giải phóng giai cấp, trong đó giải phóng dân tộc là [....], trên hết”.',f:'trước tiên'},
+{c:3,q:'Thực hiện vấn đề dân tộc trong tư tưởng Hồ Chí Minh không phải là vấn đề dân tộc nói chung mà là:',o:['vấn đề dân tộc độc lập','vấn đề dân tộc tự quyết','vấn đề dân tộc thuộc địa','vấn đề chủ nghĩa đế quốc'],a:2},
+{c:3,q:'Hoàn thiện lời khẳng định của Hồ Chí Minh bằng việc lựa chọn câu trả lời đúng: “Cái mà tôi cần nhất trên đời là đồng bào tôi được tự do, [....] tôi được độc lập”.',o:['dân tộc','đất nước','Tổ quốc','nhân dân'],a:2},
+{c:3,q:'Cân nhắc để chỉ ra đáp án đúng nhất: Theo Hồ Chí Minh, đặc trưng nổi bật nhất về chính trị của chủ nghĩa xã hội ở Việt Nam là gì?',o:['Do Đảng Cộng sản lãnh đạo','Thực hiện một nền dân chủ triệt để','Mọi người được hưởng các quyền tự do, dân chủ','Đó là một chế độ do nhân dân làm chủ, mọi quyền lực trong xã hội đều thuộc về nhân dân'],a:3},
+{c:3,q:'Biện luận để có phương án trả lời đúng nhất. Theo quan điểm Hồ Chí Minh, lực lượng giải phóng dân tộc gồm:',o:['công nhân, nông dân, trí thức','công nhân, tiểu tư sản','toàn thể dân tộc','công nhân, nông dân'],a:2},
+{c:3,q:'Giải thích quan điểm của Hồ Chí Minh: động lực quan trọng và quyết định nhất để xây dựng chủ nghĩa xã hội ở Việt Nam là gì?',o:['Sức mạnh thời đại, của tinh thần đoàn kết quốc tế','Sức mạnh của các thành quả khoa học – kỹ thuật thế giới','Sức mạnh vật chất và tinh thần của con người, của nhân dân lao động mà nòng cốt là công – nông – trí thức','Sức mạnh của trí tuệ nhân tạo'],a:2},
+{c:3,q:'Chọn câu trả lời đúng. Hồ Chí Minh khẳng định “Nhân dân chúng tôi thành thật mong muốn hòa bình. Nhưng nhân dân tôi kiên quyết đấu tranh đến cùng để bảo vệ những quyền thiêng liêng nhất”. Lời khẳng định này được trình bày trong văn kiện lịch sử nào?',o:['Cương lĩnh chính trị đầu tiên của Đảng','Tuyên ngôn độc lập','Bản Di chúc','Lời kêu gọi Liên hợp quốc'],a:3},
+{c:3,q:'Lựa chọn phương án đúng nhất. Theo Hồ Chí Minh, mục tiêu cao nhất, động lực quyết định nhất của công cuộc xây dựng chủ nghĩa xã hội ở Việt Nam là gì?',o:['Khoa học – kỹ thuật tiên tiến','Khối đại đoàn kết toàn dân tộc bền vững','Con người','Cả A, B, C đều đúng'],a:2},
+{c:3,q:'Hồ Chí Minh đã gửi bản yêu sách đến Hội nghị Vécxây gồm mấy điểm?',o:['5','6','7','8'],a:3},
+{c:3,q:'Lời hiệu triệu “Không! Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ” được Hồ Chí Minh đưa ra trong:',o:['Chánh cương vắn tắt của Đảng','Lời kêu gọi toàn quốc kháng chiến','Tuyên ngôn độc lập','Tất cả các đáp án trên đều đúng'],a:1},
+{c:3,q:'Mục tiêu đấu tranh “Làm cho nước Nam được hoàn toàn độc lập… Thủ tiêu hết các thứ quốc trái… Thâu hết ruộng đất của đế quốc chủ nghĩa làm của công chia cho dân cày nghèo. Bỏ sưu thuế cho dân cày nghèo… Thi hành luật ngày làm 8 giờ” được Hồ Chí Minh đưa ra trong:',o:['Chánh cương vắn tắt của Đảng','Lời kêu gọi toàn quốc kháng chiến','Tuyên ngôn độc lập','Không có đáp án nào đúng'],a:0},
+{c:3,q:'“Đồng bào Nam Bộ là dân nước Việt Nam. Sông có thể cạn, núi có thể mòn, song chân lý đó không bao giờ thay đổi” được Người viết trong Thư gửi đồng bào Nam Bộ năm nào?',o:['1930','1940','1946','1954'],a:2},
+{c:3,q:'“Muốn cứu nước và giải phóng dân tộc không có con đường nào khác con đường cách mạng vô sản” – tư tưởng này được Hồ Chí Minh đưa ra vào thời gian nào?',o:['6/1911','3/1919','12/1919','7/1920'],a:3},
+{c:3,q:'Hồ Chí Minh đặt vấn đề “Trước hết phải có đảng cách mệnh, để trong thì vận động và tổ chức dân chúng, ngoài thì liên lạc với các dân tộc bị áp bức và vô sản giai cấp mọi nơi” trong tác phẩm nào?',o:['Bản án chế độ thực dân Pháp','Đường cách mệnh','Lời kêu gọi toàn quốc kháng chiến','Tuyên ngôn độc lập'],a:1},
+{c:3,q:'“Hễ là người Việt Nam thì phải đứng lên đánh thực dân Pháp để cứu Tổ quốc” được Người đưa ra trong tác phẩm nào?',o:['Bản án chế độ thực dân Pháp','Đường cách mệnh','Lời kêu gọi toàn quốc kháng chiến','Tuyên ngôn độc lập'],a:2},
+{c:3,q:'Hồ Chí Minh viết “Chủ nghĩa Tư bản là một con đỉa có một cái vòi bám vào giai cấp vô sản ở chính quốc và một cái vòi khác bám vào giai cấp vô sản ở thuộc địa” trong tác phẩm Bản án chế độ thực dân Pháp vào năm nào?',o:['1925','1927','1930','1945'],a:0}
+]);
+
+<!-- ===== data-5.js ===== -->
+/* ===== CHƯƠNG 4: ĐẢNG CỘNG SẢN & NHÀ NƯỚC (44 câu) ===== */
+window.DATA = (window.DATA || []).concat([
+{c:4,q:'Chọn từ thích hợp điền vào chỗ trống. Theo Hồ Chí Minh: “Muôn việc thành công hay thất bại là do cán bộ tốt hay […]”.',o:['xấu','kém','yếu','không tốt'],a:1},
+{c:4,q:'Khái niệm tư tưởng Hồ Chí Minh được Đảng ta chính thức sử dụng từ khi nào?',o:['Từ năm 1945','Năm 1975','Từ năm 1986','Tháng 6 – 1991'],a:3},
+{c:4,q:'Theo Hồ Chí Minh, Đảng đại diện cho lợi ích của toàn dân tộc. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:4,q:'Theo Hồ Chí Minh, nguyên tắc trong hoạt động của Đảng là phải tự phê bình và phê bình. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:4,q:'Lựa chọn câu trả lời đúng. Theo tư tưởng Hồ Chí Minh, Đảng không chỉ nắm vững và thực hiện tốt quan điểm, đường lối của Đảng, mà còn phải […]:',o:['có đạo đức cách mạng','biết tuyên truyền, vận động quần chúng đi theo Đảng','tận tâm, tận lực phụng sự nhân dân','làm cho dân tin, dân phục'],a:2},
+{c:4,q:'Đề cập nội dung công tác xây dựng Đảng về chính trị. Theo Hồ Chí Minh, vấn đề cốt tử trong sự tồn tại và phát triển của Đảng là đường lối chính trị. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:4,q:'Chọn câu trả lời đúng. Theo tư tưởng Hồ Chí Minh, Nhà nước Việt Nam […]:',o:['mang bản chất giai cấp công nhân','mang tính dân tộc','có tính nhân dân sâu sắc','có sự thống nhất bản chất giai cấp công nhân với tính nhân dân và tính dân tộc'],a:3},
+{c:4,q:'Chọn phương án đúng. Cuộc Tổng tuyển cử đầu tiên của nước Việt Nam Dân chủ Cộng hòa được tiến hành vào ngày, tháng, năm nào?',o:['Ngày 1 tháng 6 năm 1946','Ngày 2 tháng 3 năm 1946','Ngày 6 tháng 1 năm 1946','Ngày 19 tháng 12 năm 1946'],a:2},
+{c:4,q:'Theo quan điểm của Hồ Chí Minh, dân chủ đích thực bao giờ cũng đi liền với kỷ cương, phép nước. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:4,q:'Chỉ ra phương án trả lời đúng nhất. Quan điểm nhất quán của Hồ Chí Minh về xây dựng một Nhà nước mới ở Việt Nam là một Nhà nước như thế nào?',o:['do nông dân lao động làm chủ','do nhân dân lao động làm chủ','do công – nông – trí thức làm chủ','do công nhân và nông dân làm chủ'],a:1},
+{c:4,q:'Chọn câu trả lời đúng. Luận điểm “Trong Đảng thực hành dân chủ rộng rãi, thường xuyên và nghiêm chỉnh tự phê bình và phê bình là cách tốt nhất để củng cố sự đoàn kết và thống nhất trong Đảng” được Hồ Chí Minh viết trong tác phẩm nào?',o:['Di chúc','Đường cách mệnh','Nhật ký trong tù','Lời kêu gọi toàn quốc kháng chiến'],a:0},
+{c:4,q:'Theo Hồ Chí Minh, đoàn kết trong Đảng là điều kiện để xây dựng khối đại đoàn kết toàn dân tộc. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:4,q:'Chọn câu trả lời đúng. Hồ Chí Minh khẳng định Đảng “như người cầm lái” cho con thuyền cách mạng là khẳng định về vai trò của:',o:['Nhà nước pháp quyền','Đảng Cộng sản','Mặt trận Tổ quốc','nhân dân'],a:1},
+{c:4,q:'Điền từ đúng vào quan điểm của Hồ Chí Minh: Đảng phải “sẵn sàng vui vẻ làm trâu ngựa, làm tôi tớ trung thành của [....]”.',f:'nhân dân'},
+{c:4,q:'Chọn phương án đúng để điền vào chỗ trống: Quan điểm xây dựng Nhà nước của Hồ Chí Minh không những kế thừa mà còn phát triển học thuyết Mác – Lênin về [....]',o:['Nhà nước xã hội chủ nghĩa','Nhà nước vô sản','Nhà nước dân chủ nhân dân','Nhà nước cách mạng'],a:1},
+{c:4,q:'Chọn từ đúng điền vào câu sau: “Nhà nước vì dân là một Nhà nước lấy lợi ích chính đáng của nhân dân làm [......], tất cả đều vì lợi ích của nhân dân, ngoài ra không có bất cứ một lợi ích nào khác”.',f:'mục tiêu'},
+{c:4,q:'Chỉ ra đáp án đúng. Trong di sản tư tưởng Hồ Chí Minh, thuật ngữ nào phản ánh rõ nhất, chính xác nhất vai trò lãnh đạo của Đảng Cộng sản Việt Nam trong quá trình cải tạo xã hội cũ, xây dựng chế độ xã hội xã hội chủ nghĩa?',o:['Đảng nắm quyền','Đảng cầm quyền','Đảng lãnh đạo chính quyền','Đảng vô sản kiểu mới'],a:1},
+{c:4,q:'Lựa chọn phương án trả lời đúng. Một Nhà nước có hiệu lực pháp lý mạnh mẽ được Hồ Chí Minh chú ý xây dựng, trước hết là một Nhà nước như thế nào?',o:['do nhân dân bầu ra','do cử tri bầu ra','do Quốc hội bầu ra','hợp pháp, hợp hiến'],a:3},
+{c:4,q:'Chọn câu trả lời đúng. Theo Hồ Chí Minh, bệnh nào là bệnh gốc sinh ra các bệnh tham ô, lãng phí?',o:['Bệnh đặc quyền, đặc lợi','Bệnh tư túng, chia rẽ, kiêu ngạo','Bệnh cậy quyền, cậy thế','Bệnh quan liêu'],a:3},
+{c:4,q:'Chọn từ đúng điền vào mệnh đề sau: “Trong việc thực thi Hiến pháp và pháp luật, Hồ Chí Minh bao giờ cũng chú ý bảo đảm tính […] và hiệu lực của chúng”.',f:'nghiêm minh'},
+{c:4,q:'Chọn từ đúng điền vào câu sau: “Trong việc chú trọng đưa pháp luật vào cuộc sống, Hồ Chí Minh bao giờ cũng đòi hỏi mọi người phải [……] và tuyệt đối chấp hành pháp luật, bất kể người đó giữ cương vị nào”.',f:'tôn trọng'},
+{c:4,q:'Chọn câu trả lời đúng. Phát triển quan điểm của chủ nghĩa Mác – Lênin về nội dung công tác xây dựng Đảng, nội dung nào được Hồ Chí Minh đặc biệt quan tâm nhất?',o:['Xây dựng Đảng về tư tưởng lý luận','Xây dựng Đảng về chính trị','Xây dựng Đảng về công tác cán bộ','Xây dựng Đảng về đạo đức'],a:3},
+{c:4,q:'Lựa chọn đáp án đúng. Điểm đặc sắc nhất trong tư tưởng Hồ Chí Minh về nhà nước pháp quyền là gì?',o:['Đề cao đạo đức trong quản lý xã hội','Đảm bảo tính nghiêm minh và hiệu lực của pháp luật','Coi trọng luật pháp trong quản lý xã hội','Kết hợp nhuần nhuyễn cả pháp luật và đạo đức trong quản lý xã hội'],a:3},
+{c:4,q:'Lựa chọn câu trả lời đúng nhất. Trong quá trình rèn luyện Đảng ta, Hồ Chí Minh luôn chú trọng vấn đề gì?',o:['Tính thống nhất giữa yếu tố giai cấp và yếu tố dân tộc','Phải mật thiết với quần chúng','Đập tan mọi luận điệu sai trái, xuyên tạc lịch sử','Phát huy vai trò của Mặt trận dân tộc thống nhất'],a:0},
+{c:4,q:'Chọn câu trả lời đúng. Theo Hồ Chí Minh, quan hệ biện chứng giữa Đảng với dân chỉ có thể trở thành hiện thực khi nào?',o:['Khi Đảng cầm quyền','Khi Đảng hoạt động tổ chức, vận động quần chúng','Khi Đảng lãnh đạo nhà nước một cách hoàn thiện','Khi cán bộ, đảng viên còn là người đầy tớ trung thành của nhân dân'],a:1},
+{c:4,q:'Điền từ đúng vào khẳng định sau. Khi nhấn mạnh về vai trò của Đảng Cộng sản Việt Nam, Hồ Chí Minh viết: “Đảng có vững cách mạng mới thành công, cũng như người [.....] có vững thuyền mới chạy”.',f:'cầm lái'},
+{c:4,q:'Điền từ còn thiếu vào luận điểm: “Đảng muốn vững thì phải có chủ nghĩa làm cốt, trong Đảng ai cũng phải hiểu, ai cũng phải theo chủ nghĩa ấy. Đảng mà không có chủ nghĩa cũng như người không có [....], tàu không có bàn chỉ nam”.',f:'trí khôn'},
+{c:4,q:'Chọn từ đúng điền vào chỗ trống câu sau: “Làm tốt nghĩa vụ [....] cũng tức là thực hiện nghĩa vụ của mình đối với Nhà nước, biết thực hành dân chủ”.',f:'công dân'},
+{c:4,q:'Chọn từ đúng điền vào chỗ trống. Theo Hồ Chí Minh thì “Học để làm việc, […], làm cán bộ”.',f:'làm người'},
+{c:4,q:'Quan điểm nhất quán của Hồ Chí Minh khi đề cập về bản chất giai cấp của Đảng là:',o:['Đảng không có mục đích tự thân','Ngoài lợi ích của giai cấp công nhân, của nhân dân lao động, của toàn dân tộc, Đảng không có lợi ích nào khác','Đảng ta mang bản chất giai cấp công nhân','Đảng ta là Đảng của giai cấp, đồng thời cũng là của dân tộc'],a:1},
+{c:4,q:'Điền từ đúng để hoàn thiện nội dung Điều số 9 được Hồ Chí Minh nêu trong tác phẩm “Sửa đổi lối làm việc”: “[...] phải lựa chọn những người rất trung thành và rất hăng hái, đoàn kết họ thành nhóm trung kiên lãnh đạo”.',f:'Đảng'},
+{c:4,q:'Hoàn thiện nội dung được Hồ Chí Minh viết trong Di chúc: “Đoàn kết là một truyền thống cực kỳ quý báu của Đảng và của dân tộc ta. Các đồng chí từ Trung ương đến các chi bộ cần phải giữ gìn sự đoàn kết nhất trí của Đảng như giữ gìn [......] của mắt mình”.',f:'con ngươi'},
+{c:4,q:'Phân tích để chọn phương án trả lời đúng nhất. Trong các nguyên tắc tổ chức sinh hoạt Đảng, Hồ Chí Minh nhấn mạnh nguyên tắc nào là cơ bản?',o:['Tập thể lãnh đạo, cá nhân phụ trách','Tự phê bình và phê bình','Kỷ luật nghiêm minh, tự giác; đoàn kết thống nhất trong Đảng','Tập trung dân chủ'],a:3},
+{c:4,q:'Liên hệ để lựa chọn đáp án đúng nhất, phong trào yêu nước của trí thức Việt Nam đầu thế kỷ XX có vai trò:',o:['là yếu tố quyết định của cách mạng','là lực lượng trí tuệ, sáng tạo của cách mạng','là “ngòi nổ” cho các phong trào yêu nước','là lực lượng ưu tú của cách mạng'],a:2},
+{c:4,q:'Phân tích để tìm ra câu trả lời đúng. Theo Hồ Chí Minh, công tác gốc của Đảng là gì?',o:['Công tác tư tưởng chính trị','Công tác lý luận','Công tác cán bộ','Công tác tổ chức sinh hoạt Đảng'],a:2},
+{c:4,q:'Phát triển nội dung tư tưởng Hồ Chí Minh để tìm ra phương án trả lời đúng nhất. Theo Hồ Chí Minh, điều kiện tiên quyết để Đảng lãnh đạo nhân dân là:',o:['Đảng phải được dân tin, dân yêu','Đảng phải gần dân, hiểu dân, nghe dân','Quyền lực của nhân dân đặt ở vị trí cao nhất','Đảng phải có tư cách, phẩm chất, năng lực cần thiết'],a:3},
+{c:4,q:'Khẳng định Đảng “như người cầm lái” là quan điểm của Hồ Chí Minh về vai trò của:',o:['giai cấp công nhân','Nhà nước','Mặt trận Tổ quốc','Đảng Cộng sản'],a:3},
+{c:4,q:'Chọn đáp án đúng. Hồ Chí Minh nhận định: “Sự ra đời của Đảng Cộng sản Việt Nam là kết quả của sự kết hợp chủ nghĩa Mác – Lênin với phong trào công nhân và [....]”.',o:['phong trào nông dân','phong trào yêu nước','phong trào trí thức','cả 3 đáp án trên'],a:1},
+{c:4,q:'Hội Việt Nam Cách mạng Thanh niên do ai lập ra?',o:['Hồ Chí Minh','Trần Phú','Lê Hồng Phong','Hà Huy Tập'],a:0},
+{c:4,q:'Hồ Chí Minh khẳng định “Đảng ta là đạo đức, là văn minh” – tư tưởng này được Người đưa ra vào dịp nào?',o:['Hội nghị thành lập Đảng (1930)','Đọc Tuyên ngôn độc lập (1945)','Lời kêu gọi toàn quốc kháng chiến (1946)','Lễ kỷ niệm 30 năm thành lập Đảng (1960)'],a:3},
+{c:4,q:'Theo Hồ Chí Minh: tự sửa chữa là việc làm thường xuyên, “như mỗi ngày phải rửa mặt” là nguyên tắc nào trong hoạt động của Đảng?',o:['Tập trung dân chủ','Tự phê bình và phê bình','Kỷ luật nghiêm minh, tự giác','Không có đáp án nào đúng'],a:1},
+{c:4,q:'Theo Hồ Chí Minh thì Nhà nước ta mang bản chất của giai cấp nào?',o:['Tư sản','Địa chủ, phong kiến','Nông dân','Vô sản (công nhân)'],a:3},
+{c:4,q:'Hồ Chí Minh khẳng định “Trong Nhà nước Việt Nam Dân chủ Cộng hòa của chúng ta, tất cả mọi quyền lực đều là của nhân dân” thể hiện quan điểm về nhà nước:',o:['Nhà nước của nhân dân','Nhà nước do nhân dân','Nhà nước vì nhân dân','Nhà nước pháp quyền xã hội chủ nghĩa'],a:0},
+{c:4,q:'Bản Hiến pháp đầu tiên của nước ta ra đời vào năm nào?',o:['1930','1945','1946','1954'],a:2}
+]);
+
+<!-- ===== data-6.js ===== -->
+/* ===== CHƯƠNG 5: ĐẠI ĐOÀN KẾT TOÀN DÂN TỘC & ĐOÀN KẾT QUỐC TẾ (36 câu) ===== */
+window.DATA = (window.DATA || []).concat([
+{c:5,q:'Lựa chọn phương án trả lời đúng nhất. Trong tư tưởng Hồ Chí Minh, đại đoàn kết dân tộc được xác định là:',o:['phụng sự Tổ quốc','nhiệm vụ hàng đầu của Đảng','xây dựng thực lực cách mạng','tập hợp quần chúng, tạo thực lực cho cách mạng'],a:1},
+{c:5,q:'Khái niệm “Dân” trong tư tưởng Hồ Chí Minh chỉ:',o:['mọi người dân nước Việt','mỗi một người con rồng cháu tiên','Cả A, B đều sai','Cả A, B đều đúng'],a:3},
+{c:5,q:'Lựa chọn phương án trả lời chính xác nhất. Theo tư tưởng Hồ Chí Minh, thành phần nào sau đây không phải đối tượng tập hợp đoàn kết?',o:['Việt kiều','Việt gian','Việt Minh','người nước ngoài ở Việt Nam'],a:1},
+{c:5,q:'Chỉ ra câu trả lời đúng nhất. Mặt trận dân tộc thống nhất được xây dựng trên nền tảng:',o:['khối liên minh công – nông – binh','khối liên minh công – nông – trí thức','khối liên minh công – nông – doanh nhân','khối liên minh công – nông – trí thức – doanh nhân – binh lính'],a:1},
+{c:5,q:'Làm rõ tư tưởng Hồ Chí Minh về đại đoàn kết. Theo Hồ Chí Minh, đại đoàn kết là công việc của:',o:['liên minh công – nông – trí','toàn Đảng, toàn quân','toàn dân tộc','Cả A, B đều đúng'],a:2},
+{c:5,q:'Hoàn thiện nội dung tư tưởng của Hồ Chí Minh: “Mặt trận [....] vẫn là một trong những lực lượng to lớn của cách mạng Việt Nam”.',o:['dân tộc thống nhất','Tổ quốc Việt Nam','dân tộc giải phóng','dân tộc dân chủ nhân dân'],a:0},
+{c:5,q:'Nguyên tắc hoạt động quan trọng nhất của Mặt trận là hiệp thương dân chủ. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:5,q:'Lựa chọn phương án trả lời đúng trong tuyên bố của Hồ Chí Minh: Mục đích của Đảng Lao động Việt Nam có thể gồm trong 8 chữ là:',o:['Đoàn kết dân tộc, giải phóng đất nước','Đoàn kết nhân dân, đánh thực dân Pháp','Đoàn kết toàn dân, xã hội chủ nghĩa','Đoàn kết toàn dân, phụng sự Tổ quốc'],a:3},
+{c:5,q:'Hồ Chí Minh quan niệm: Mặt trận dân tộc thống nhất là nơi quy tụ mọi tổ chức, cá nhân trong và ngoài nước. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:5,q:'Hồ Chí Minh cho rằng: Có hai nguyên tắc xây dựng khối đoàn kết quốc tế. Đúng hay sai?',o:['Đúng','Sai'],a:1},
+{c:5,q:'Lựa chọn đáp án đúng. Tư tưởng Hồ Chí Minh trong quan hệ giữa các Đảng Cộng sản, công nhân quốc tế: “Các đảng dù lớn nhỏ đều [.....], đồng thời đoàn kết nhất trí giúp đỡ lẫn nhau”.',o:['độc lập và tự do','độc lập và bình đẳng','văn minh và lịch sự','nhân văn và dân chủ'],a:1},
+{c:5,q:'Lựa chọn đáp án đúng để điền vào chỗ trống: Theo quan điểm của Hồ Chí Minh, chính sách đối ngoại của Việt Nam là “làm bạn với [.....] và không gây thù oán với một ai”.',o:['các nước lớn','các nước tư bản chủ nghĩa','các nước xã hội chủ nghĩa','tất cả mọi nước dân chủ'],a:3},
+{c:5,q:'Chọn câu trả lời đúng. Chính sách Mặt trận của Đảng và Hồ Chí Minh đặt ra nhằm:',o:['xây dựng khối liên minh công – nông','xây dựng đất nước','thực hiện đoàn kết dân tộc','phát triển tổ chức Mặt trận'],a:2},
+{c:5,q:'Chỉ ra câu trả lời chính xác. Theo Hồ Chí Minh, để thực hiện đoàn kết cần:',o:['hướng đến tương lai','xóa bỏ hết mọi thành kiến','quan tâm đến sự tiến bộ','có cùng lợi ích'],a:3},
+{c:5,q:'Lựa chọn và tìm ra câu trả lời đúng. Theo Hồ Chí Minh, dân tộc chỉ có sức mạnh to lớn khi:',o:['có cơ sở vật chất hùng mạnh','có đường lối lãnh đạo đúng đắn','có tinh thần yêu nước quật cường','tổ chức thành một khối vững chắc'],a:3},
+{c:5,q:'Chỉ rõ đâu là đáp án đúng. Trong tư tưởng Hồ Chí Minh về quyền lãnh đạo của Đảng đối với Mặt trận:',o:['do Đảng tự phong cho mình','do yêu cầu của thời cuộc','được quốc tế thừa nhận','được nhân dân thừa nhận'],a:3},
+{c:5,q:'Theo tư tưởng Hồ Chí Minh, vì sao phải khoan dung độ lượng với con người?',o:['vì lợi ích cách mạng','tình đồng loại','vì lợi ích bản thân','vì thương hại'],a:0},
+{c:5,q:'Theo Hồ Chí Minh, để tranh thủ sự giúp đỡ của các nước xã hội chủ nghĩa, cần coi trọng các nhân tố:',o:['có đường lối độc lập tự chủ là chính','dựa vào nguồn lực ngoại sinh là chính','tự lực cánh sinh, dựa vào sức mình là chính','Cả A, B, C'],a:2},
+{c:5,q:'Lựa chọn đáp án đúng. Theo tư tưởng Hồ Chí Minh, để lãnh đạo Mặt trận, Đảng phải có:',o:['chính sách đúng đắn','tâm huyết','thường xuyên nắm tình hình hoạt động của Mặt trận','quan tâm giải quyết những quyền lợi chính đáng của Mặt trận'],a:0},
+{c:5,q:'Trong tư tưởng Hồ Chí Minh về đại đoàn kết: Đoàn kết chỉ có thể thực hiện khi:',o:['có chung một mục đích, một số phận','có chung một lý tưởng','có chung lợi ích','có chung nguyện vọng'],a:2},
+{c:5,q:'Điền từ còn thiếu vào nội dung trong tư tưởng Hồ Chí Minh: “Lực lượng chủ yếu trong khối đoàn kết dân tộc là [....], cho nên liên minh công nông là nền tảng của Mặt trận dân tộc thống nhất”.',f:'công nông'},
+{c:5,q:'Chỉ ra vai trò của Đảng Cộng sản Việt Nam đối với Mặt trận:',o:['Đảng vừa là một thành viên lớn của Mặt trận, vừa là lực lượng lãnh đạo Mặt trận','Đảng vừa là một thành viên của Mặt trận, vừa là lực lượng lãnh đạo Mặt trận','Đảng vừa là hạt nhân của Mặt trận, vừa là lực lượng chính của Mặt trận','Đảng là lực lượng lãnh đạo, chi phối mọi hoạt động của Mặt trận'],a:1},
+{c:5,q:'Hoàn thiện bằng cách điền từ đúng vào nội dung tư tưởng của Hồ Chí Minh: “[....] thực sự nghĩa là mục đích phải nhất trí và lập trường cũng phải nhất trí”.',f:'đoàn kết'},
+{c:5,q:'Điền từ đúng vào mệnh đề: “Lực lượng chủ yếu trong khối đoàn kết dân tộc là công nông, cho nên liên minh công nông là nền tảng của [....] thống nhất”.',f:'Mặt trận dân tộc'},
+{c:5,q:'Phân tích để tìm phương án trả lời đúng. Theo Hồ Chí Minh, lợi ích cơ bản của mỗi bộ phận, mỗi người được thực hiện khi:',o:['lợi ích của cộng đồng được đảm bảo','lợi ích tối cao của dân tộc, đất nước và nhân loại được đảm bảo','lợi ích tối cao của dân tộc được đảm bảo','lợi ích của toàn xã hội được đảm bảo'],a:1},
+{c:5,q:'Đảng khẳng định “Đại đoàn kết dân tộc là đường lối chiến lược của cách mạng Việt Nam, là động lực và nguồn lực to lớn trong xây dựng và bảo vệ Tổ quốc” được trình bày trong Đại hội đại biểu toàn quốc lần thứ mấy của Đảng?',o:['Lần thứ VI','Lần thứ X','Lần thứ XII','Lần thứ XIII'],a:2},
+{c:5,q:'Chọn phương án trả lời đúng. Lời khẳng định của Hồ Chí Minh gồm 8 chữ “ĐOÀN KẾT TOÀN DÂN, PHỤNG SỰ TỔ QUỐC” được Người đưa ra trong sự kiện lịch sử nào?',o:['Hội nghị thành lập Đảng (1930)','Đọc Tuyên ngôn độc lập (1945)','Lời kêu gọi toàn quốc kháng chiến (1946)','Buổi ra mắt Đảng Lao động Việt Nam (1951)'],a:3},
+{c:5,q:'Theo Hồ Chí Minh, khối đại đoàn kết toàn dân tộc chỉ trở thành lực lượng to lớn, có sức mạnh khi được tập hợp, tổ chức lại thành một khối vững chắc, đó là:',o:['Mặt trận dân tộc thống nhất','Hội Liên hiệp các dân tộc','Hội Cựu chiến binh Việt Nam','tổ chức công đoàn'],a:0},
+{c:5,q:'Hoàn thiện quan điểm của Hồ Chí Minh: “Bây giờ có một điểm rất quan trọng, cũng là điểm mẹ. Điểm này mà thực hiện tốt thì đẻ ra con cháu đều tốt: Đó là [.....]”.',o:['dân chủ','cách mạng','đạo đức','đoàn kết'],a:3},
+{c:5,q:'“Đoàn kết, đoàn kết, đại đoàn kết / Thành công, thành công, đại thành công” thể hiện tư tưởng của Hồ Chí Minh về:',o:['dân chủ','đạo đức','đoàn kết','tự do'],a:2},
+{c:5,q:'Theo Hồ Chí Minh thì yếu tố được coi là “hạt nhân” của khối đại đoàn kết là sự đoàn kết và thống nhất trong:',o:['Đảng','Nhà nước','Mặt trận Tổ quốc','công đoàn'],a:0},
+{c:5,q:'Theo Hồ Chí Minh: phải lấy lợi ích chung làm điểm quy tụ, đồng thời tôn trọng các lợi ích khác biệt chính đáng là:',o:['vai trò của đại đoàn kết toàn dân tộc','điều kiện để xây dựng khối đại đoàn kết toàn dân tộc','lực lượng của khối đại đoàn kết toàn dân tộc','tất cả các đáp án trên đều đúng'],a:1},
+{c:5,q:'Theo Hồ Chí Minh thì nơi quy tụ mọi tổ chức và cá nhân yêu nước, tập hợp mọi người dân nước Việt, cả trong nước và kiều bào sinh sống ở nước ngoài. Đó là:',o:['Đảng Cộng sản','Nhà nước','công đoàn','Mặt trận dân tộc thống nhất'],a:3},
+{c:5,q:'Mặt trận dân tộc thống nhất được thành lập từ năm bao nhiêu?',o:['1920','1930','1945','1975'],a:1},
+{c:5,q:'Tên gọi hiện nay của Mặt trận dân tộc thống nhất là:',o:['Mặt trận Việt Minh','Mặt trận Liên Việt','Mặt trận Tổ quốc Việt Nam','Không có đáp án nào đúng'],a:2},
+{c:5,q:'Hồ Chí Minh tham gia sáng lập Hội Liên hiệp Thuộc địa tại đâu?',o:['Mỹ','Nga','Anh','Pháp'],a:3}
+]);
+
+<!-- ===== data-7.js ===== -->
+/* ===== CHƯƠNG 6: VĂN HÓA – ĐẠO ĐỨC – CON NGƯỜI (35 câu) ===== */
+window.DATA = (window.DATA || []).concat([
+{c:6,q:'Theo Hồ Chí Minh, định hướng xây dựng chính trị trong nền văn hóa mới là dân quyền. Đúng hay sai?',o:['Đúng','Sai'],a:1},
+{c:6,q:'Chọn câu trả lời đúng: “Chính” đối với mình, theo Hồ Chí Minh có nghĩa là:',o:['tự cao; khiêm tốn học hỏi; phát triển cái hay, sửa chữa cái dở','không cần học hỏi; phát triển cái hay, sửa chữa cái dở; không tự cao','xem nhẹ cái hay, mặc kệ cái dở; không tự cao; khiêm tốn học hỏi','không tự cao; khiêm tốn học hỏi; phát triển cái hay, sửa chữa cái dở'],a:3},
+{c:6,q:'Theo Hồ Chí Minh, văn hóa phải phục vụ nhiệm vụ chính trị. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:6,q:'Chọn câu trả lời đúng: “Chính” đối với người, theo Hồ Chí Minh có nghĩa là:',o:['nịnh người trên – khinh người dưới; thật thà; không dối trá','không thật thà; không dối trá; không nịnh người trên – không khinh người dưới','không nịnh người trên – không khinh người dưới; thật thà; không dối trá','dối trá; không nịnh người trên – không khinh người dưới; thật thà'],a:2},
+{c:6,q:'Yếu tố được Hồ Chí Minh đánh giá cao nhất trong giá trị văn hóa dân tộc là chủ nghĩa yêu nước. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:6,q:'Hoàn thiện tư tưởng Hồ Chí Minh về đạo đức cách mạng: “Người cán bộ cách mạng phải có [....]. Mọi việc thành hay bại, chủ chốt là do cán bộ có thấm nhuần đạo đức cách mạng, hay là không”.',o:['tinh thần yêu nước','quyền','lý tưởng','đạo đức cách mạng'],a:3},
+{c:6,q:'Theo Hồ Chí Minh, muốn xây dựng nền đạo đức mới phải tuân thủ những nguyên tắc: Nói đi đôi với làm, phải nêu gương về đạo đức; Xây đi đôi với chống; Phải tu dưỡng đạo đức suốt đời. Đúng hay sai?',o:['Đúng','Sai'],a:0},
+{c:6,q:'Chọn câu trả lời đúng. Theo tư tưởng Hồ Chí Minh: Kiệm là?',o:['tiết kiệm của mình và không tiết kiệm của công','mình tiết kiệm và làm cho người khác không biết tiết kiệm','tiết kiệm, không lãng phí, không xa xỉ','tiết kiệm sức lao động, không tiết kiệm thời gian, tiền của'],a:2},
+{c:6,q:'Điền từ đúng vào nội dung quan điểm của Hồ Chí Minh được thể hiện trong Di chúc: “Đảng ta là một Đảng cầm quyền. Mỗi đảng viên và cán bộ phải thực sự thấm nhuần đạo đức [....]”.',f:'cách mạng'},
+{c:6,q:'Chỉ ra câu trả lời đúng nhất. Theo tư tưởng Hồ Chí Minh, trong các phẩm chất đạo đức cơ bản của con người Việt Nam trong thời đại mới, phẩm chất đạo đức nào quan trọng nhất, bao trùm nhất?',o:['Trung với nước, hiếu với dân','Yêu thương con người','Cần, kiệm, liêm, chính, chí công vô tư','Tinh thần quốc tế trong sáng thủy chung'],a:0},
+{c:6,q:'Chỉ ra câu trả lời đúng nhất. Theo Hồ Chí Minh, định hướng xây dựng xã hội trong nền văn hóa mới là?',o:['tinh thần độc lập tự cường','dân quyền','biết hy sinh mình, làm lợi cho quần chúng','mọi sự nghiệp có liên quan đến phúc lợi của nhân dân trong xã hội'],a:2},
+{c:6,q:'Hoàn thiện quan điểm sau đây của Hồ Chí Minh: “Văn hóa – văn nghệ là một [....], nghệ sĩ là [.....], tác phẩm văn nghệ là [......] sắc bén trong đấu tranh cách mạng”.',o:['mặt trận / chiến sĩ / vũ khí','chiến trận / cán bộ / vũ khí','chiến trường / vũ khí / chiến sĩ','cuộc chiến / binh lính / vũ khí'],a:0},
+{c:6,q:'Chỉ ra câu trả lời chính xác. Theo Hồ Chí Minh, tính khoa học của nền văn hóa đòi hỏi phải chống lại những vấn đề nào?',o:['khoa học, tiến bộ, mê tín dị đoan','mê tín dị đoan, thần bí, phản khoa học','tiến bộ, mê tín dị đoan, thần bí','những giá trị truyền thống tốt đẹp của dân tộc và tinh hoa văn hóa nhân loại'],a:1},
+{c:6,q:'Hoàn thiện tư tưởng Hồ Chí Minh về giữ gìn bản sắc dân tộc, tiếp thu văn hóa nhân loại: “Dân ta phải biết [.....]. Cho tường gốc tích nước nhà [....]”.',o:['sử ta / của ta','sống / Việt Nam','lao động / của ta','sử ta / Việt Nam'],a:3},
+{c:6,q:'Hoàn thiện quan điểm sau của Hồ Chí Minh: “Nắm vững [.....], hiểu rõ [......], thường xuyên quan tâm cải thiện [........], nâng cao [........]”.',o:['dân tâm – dân sinh – dân trí – dân tình','dân tình – dân tâm – dân sinh – dân trí','dân trí – dân tình – dân tâm – dân sinh','dân sinh – dân trí – dân tình – dân tâm'],a:1},
+{c:6,q:'Chọn đáp án đúng điền vào chỗ trống theo quan điểm của Hồ Chí Minh: “Trồng người là yêu cầu [……], vừa cấp bách, vừa lâu dài của cách mạng”.',f:'vừa cơ bản'},
+{c:6,q:'Chỉ ra đáp án đúng: Trong mục tiêu văn hóa giáo dục, theo Hồ Chí Minh học là để:',o:['lấy bằng, làm việc, làm cán bộ','làm việc, làm cán bộ, làm người','làm cán bộ, làm người, lấy bằng','làm người, lấy bằng, làm việc'],a:1},
+{c:6,q:'Lựa chọn phương án trả lời đúng. Theo Hồ Chí Minh, nền giáo dục mới phải làm cho dân tộc chúng ta trở nên một dân tộc như thế nào?',o:['yêu nước, dũng cảm, yêu lao động','yêu nước, dũng cảm, lười biếng','yêu nước, hèn nhát, lười biếng','hẹp hòi, biết lập, sô vanh'],a:0},
+{c:6,q:'Theo Hồ Chí Minh, nhân tố tạo nên sức hấp dẫn của chủ nghĩa xã hội được biểu hiện ở chỗ nào?',o:['lý tưởng cao xa','mức sống vật chất dồi dào','tư tưởng được tự do giải phóng','những giá trị đạo đức cao đẹp'],a:3},
+{c:6,q:'Lựa chọn phương án trả lời đúng. Theo tư tưởng Hồ Chí Minh, việc tu dưỡng đạo đức phải:',o:['kiên trì, bền bỉ trong giai đoạn học phổ thông','kiên trì, bền bỉ, rèn luyện suốt đời','kiên trì, bền bỉ trong giai đoạn học nghề','kiên trì, bền bỉ trong quá trình làm việc'],a:1},
+{c:6,q:'Nền văn hóa mới mà chúng ta xây dựng, theo Hồ Chí Minh bao hàm những tính chất nào?',o:['tính lịch sử, tính dân tộc, tính cách mạng','tính dân tộc, tính cách mạng, tính khoa học','tính cách mạng, tính khoa học, tính đại chúng','tính khoa học, tính đại chúng, tính dân tộc'],a:2},
+{c:6,q:'Chọn từ đúng điền vào chỗ trống: “Chiến lược “trồng người” là một [……], một bộ phận hợp thành của chiến lược phát triển kinh tế – xã hội”.',f:'bộ phận'},
+{c:6,q:'Tạo nên đáp án đúng cho quan điểm của Hồ Chí Minh: “Đạo đức cách mạng không phải trên trời sa xuống. Nó do đấu tranh, [....] bền bỉ hằng ngày mà phát triển và củng cố”.',f:'rèn luyện'},
+{c:6,q:'Điền từ vào luận điểm của Hồ Chí Minh: “Người cách mạng phải có [...] cách mạng làm nền tảng mới hoàn thành nhiệm vụ cách mạng vẻ vang”.',f:'đạo đức'},
+{c:6,q:'Nắm vững để tìm ra phương án trả lời đúng. Theo Hồ Chí Minh, chính trị được giải phóng thì:',o:['mở đường cho văn hóa phát triển','kìm hãm văn hóa phát triển','không ảnh hưởng đến văn hóa','tất cả các phương án trên đều đúng'],a:0},
+{c:6,q:'Tìm ra phương án sai về nguyên tắc rèn luyện đạo đức cách mạng của Hồ Chí Minh?',o:['Nói đi đôi với làm','Xây đi đôi với chống','Nói mà không làm','Phải tu dưỡng đạo đức suốt đời'],a:2},
+{c:6,q:'So sánh để thấy được những hạn chế mà Hồ Chí Minh chỉ ra trong nền giáo dục phong kiến?',o:['tầm chương, kinh viện; thực tế; nam nữ bình đẳng','xa rời thực tế; nam nữ bình đẳng; tầm chương, kinh viện','bất bình đẳng, trọng nam khinh nữ; thực tế; tầm chương, kinh viện','tầm chương, kinh viện; xa rời thực tế; bất bình đẳng, trọng nam khinh nữ'],a:3},
+{c:6,q:'Hoàn thiện tư tưởng Hồ Chí Minh về đạo đức cách mạng: “Việc nước lấy [...] làm cốt cán. Việc đoàn thể lấy [....] làm cốt cán. Cán bộ lấy [...] làm cốt cán”.',o:['dân / nước / đạo đức','công nhân / nông dân / trí thức','tự do / độc lập / hạnh phúc','đoàn thể / cán bộ / đạo đức'],a:0},
+{c:6,q:'“Dân ta phải biết sử ta. Cho tường gốc tích nước nhà Việt Nam” thể hiện tư tưởng của Hồ Chí Minh về:',o:['đạo đức','văn hóa','con người','giáo dục'],a:1},
+{c:6,q:'Theo Hồ Chí Minh, điều gì “soi đường cho quốc dân đi”?',o:['kinh tế','chính trị','văn hóa chính trị','văn hóa đạo đức'],a:3},
+{c:6,q:'Theo Hồ Chí Minh thì yếu tố nào là gốc, là nền tảng, là sức mạnh, là tiêu chuẩn hàng đầu của người cách mạng?',o:['đạo đức','văn hóa','con người','giáo dục'],a:0},
+{c:6,q:'Trong Di chúc, Hồ Chí Minh viết “Đảng ta là một Đảng cầm quyền. Mỗi đảng viên và cán bộ phải thực sự thấm nhuần [....]”. Hãy hoàn thiện quan điểm trên.',o:['pháp luật','quyền dân chủ','tinh thần yêu nước','đạo đức cách mạng'],a:3},
+{c:6,q:'Theo Hồ Chí Minh: Nếu đạo đức là tiêu chuẩn cho mục đích hành động thì yếu tố nào là phương tiện thực hiện mục đích đó?',o:['Cần','Tài','Kiệm','Liêm'],a:1},
+{c:6,q:'Quan điểm của Hồ Chí Minh về nguyên tắc xây dựng đạo đức là:',o:['nói đi đôi với làm, nêu gương về đạo đức','xây đi đôi với chống','tu dưỡng đạo đức suốt đời','Cả A, B, C'],a:3},
+{c:6,q:'Chọn đáp án đúng để hoàn thiện câu nói của Hồ Chí Minh: “Hiền, dữ đâu là tính sẵn. Phần nhiều do [....] mà nên”.',o:['học hành','lao động','giáo dục','yêu nước'],a:2}
+]);
+</script>
+<script>
+(function(){
+  'use strict';
+  const ALL = (window.DATA || []).slice();
+  const LETTERS = ['A','B','C','D'];
+  const SHAPES  = ['▲','◆','●','■'];
+  const FAST = 900;    // đúng -> next rất nhanh
+  const SLOW = 2600;   // sai -> giữ 2 đáp án để đọc
+  const FILLWAIT = 2600;
+
+  const CHAP_NAME = {
+    1:'Khái niệm – đối tượng – phương pháp',
+    2:'Cơ sở, quá trình hình thành',
+    3:'Độc lập dân tộc & CNXH',
+    4:'Đảng & Nhà nước',
+    5:'Đại đoàn kết',
+    6:'Văn hóa – đạo đức – con người'
+  };
+
+  const $ = id => document.getElementById(id);
+  const elQ = $('question'), elOpts = $('opts'), elQbox = $('qbox'),
+        elQnum = $('qnum'), elQtype = $('qtype'),
+        elFill = $('fillBox'), elReveal = $('revealBtn'),
+        elAnsBox = $('answerBox'), elAnsVal = $('answerVal'),
+        elBar = $('bar'), elCounter = $('tagCounter'), elTagC = $('tagChapter'),
+        elScore = $('scoreVal'), elStreak = $('streakBox'), elStreakVal = $('streakVal'),
+        elNext = $('nextBtn'), elMute = $('muteBtn'), elHome = $('homeBtn'),
+        elStart = $('startScreen'), elResult = $('resultScreen'),
+        elChapGrid = $('chapgrid');
+
+  const S = {
+    list:[], i:0, score:0, right:0, wrong:0, streak:0, best:0,
+    locked:false, t:null, keepPlay:false, wrongList:[], filter:'all', custom:null
+  };
+
+  /* ================== ÂM THANH (WebAudio, không cần file) ================== */
+  let ac = null;
+  let muted = localStorage.getItem('hcm_muted') === '1';
+
+  function audio(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!ac) ac = new AC();
+    if(ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, start, dur, type, vol, slideTo){
+    if(muted) return;
+    const c = audio(); if(!c) return;
+    const t0 = c.currentTime + start;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || .25, t0 + .012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + .05);
+  }
+  const sndPick  = () => tone(760, 0, .06, 'sine', .10);
+  const sndRight = () => { [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f, i*.07, .22, 'triangle', .28)); };
+  const sndWrong = () => { tone(210, 0, .16, 'square', .20, 150); tone(140, .13, .32, 'sawtooth', .17, 85); };
+  const sndFill  = () => { [659.25,880].forEach((f,i)=>tone(f, i*.08, .2, 'triangle', .22)); };
+  const sndEnd   = () => { [523,659,784,1047,1319].forEach((f,i)=>tone(f, i*.1, .32, 'triangle', .26)); };
+
+  function paintMute(){
+    elMute.textContent = muted ? '🔇' : '🔊';
+    elMute.classList.toggle('off', muted);
+    const chk = $('soundChk'); if(chk) chk.checked = !muted;
+  }
+  elMute.onclick = () => {
+    muted = !muted;
+    localStorage.setItem('hcm_muted', muted ? '1' : '0');
+    paintMute();
+    if(!muted) sndPick();
+  };
+  $('soundChk').onchange = e => {
+    muted = !e.target.checked;
+    localStorage.setItem('hcm_muted', muted ? '1' : '0');
+    paintMute();
+  };
+
+  /* ================== TOÀN MÀN HÌNH + CỠ CHỮ ================== */
+  function toggleFs(){
+    try{
+      if(!document.fullscreenElement){
+        const el = document.documentElement;
+        (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+      }
+    }catch(e){}
+  }
+  let fsZoom = parseFloat(localStorage.getItem('hcm_fs') || '1');
+  if(!(fsZoom >= .8 && fsZoom <= 1.8)) fsZoom = 1;
+  function applyZoom(){
+    document.body.style.setProperty('--fs', fsZoom);
+    localStorage.setItem('hcm_fs', fsZoom);
+  }
+  $('fsBtn').onclick = toggleFs;
+  $('plusBtn').onclick = () => { fsZoom = Math.min(1.8, +(fsZoom + .1).toFixed(2)); applyZoom(); };
+  $('minusBtn').onclick = () => { fsZoom = Math.max(.8, +(fsZoom - .1).toFixed(2)); applyZoom(); };
+  document.addEventListener('fullscreenchange', () => {
+    $('fsBtn').textContent = document.fullscreenElement ? '⛶' : '⛶';
+  });
+  applyZoom();
+
+  /* ================== MÀN HÌNH CHỌN CHƯƠNG ================== */
+  function countOf(c){ return ALL.filter(q => q.c === c).length; }
+
+  function buildStart(){
+    elChapGrid.innerHTML = '';
+    const mk = (val, title, sub, cls) => {
+      const b = document.createElement('button');
+      b.className = 'chapcard' + (cls ? ' ' + cls : '');
+      b.innerHTML = '<b>' + title + '</b><i>' + sub + '</i>';
+      b.onclick = () => {
+        sndPick();
+        S.custom = null;
+        S.filter = val;
+        if(!document.fullscreenElement) toggleFs();
+        start();
+      };
+      elChapGrid.appendChild(b);
+    };
+    mk('all', 'TẤT CẢ 6 CHƯƠNG', ALL.length + ' câu', 'all');
+    [1,2,3,4,5,6].forEach(c => {
+      if(countOf(c)) mk(String(c), 'Chương ' + c, CHAP_NAME[c] + ' · ' + countOf(c) + ' câu');
+    });
+  }
+
+  function shuffleArr(a){
+    for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  /* ================== BẮT ĐẦU / RENDER ================== */
+  function start(customList){
+    let list = customList ? customList.slice()
+      : ALL.filter(q => S.filter === 'all' || String(q.c) === S.filter);
+    if(!customList && $('shuffleChk').checked) list = shuffleArr(list);
+    if(!list.length) return;
+
+    S.list = list; S.i = 0; S.score = 0; S.right = 0; S.wrong = 0;
+    S.streak = 0; S.best = 0; S.wrongList = []; S.locked = false;
+    clearTimeout(S.t);
+    elStart.classList.remove('show');
+    elResult.classList.remove('show');
+    render();
+  }
+
+  function render(){
+    clearTimeout(S.t);
+    const q = S.list[S.i];
+    if(!q){ finish(); return; }
+    S.locked = false;
+
+    elTagC.textContent = 'Chương ' + q.c;
+    elCounter.textContent = 'Câu ' + (S.i + 1) + '/' + S.list.length;
+    elQnum.textContent = 'Câu ' + (S.i + 1) + ' / ' + S.list.length;
+    elQtype.style.display = q.o ? 'none' : 'inline-block';
+    elBar.style.width = (S.i / S.list.length * 100) + '%';
+    elScore.textContent = S.score;
+    elStreak.classList.toggle('on', S.streak >= 2);
+    elStreakVal.textContent = S.streak;
+
+    elQ.textContent = q.q;          // textContent: an toàn, giữ nguyên dấu [....]
+    elQbox.scrollTop = 0;
+    elQbox.style.animation = 'none'; void elQbox.offsetWidth; elQbox.style.animation = '';
+
+    elOpts.innerHTML = '';
+    elOpts.className = 'answers';
+    elFill.style.display = 'none';
+    elAnsBox.style.display = 'none';
+    elReveal.style.display = '';
+    elNext.style.display = 'none';
+
+    if(q.o){
+      elOpts.style.display = 'grid';
+      q.o.forEach((text, idx) => {
+        const b = document.createElement('button');
+        b.className = 'ans c' + (idx % 4);
+        b.innerHTML = '<span class="shape">' + (SHAPES[idx] || '●') + '</span>' +
+                      '<span class="lbl">' + LETTERS[idx] + '</span>' +
+                      '<span class="txt"></span>' +
+                      '<span class="badge"></span>';
+        b.querySelector('.txt').textContent = text;
+        b.onclick = () => answer(idx, b);
+        elOpts.appendChild(b);
+      });
+    } else {
+      elOpts.style.display = 'none';
+      elFill.style.display = 'flex';
+      elAnsVal.textContent = q.f || '—';
+    }
+  }
+
+  /* ================== TRẢ LỜI ================== */
+  function floatScore(txt){
+    const d = document.createElement('div');
+    d.className = 'floatscore';
+    d.textContent = txt;
+    d.style.left = '50%'; d.style.top = '42%'; d.style.transform = 'translateX(-50%)';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1000);
+  }
+
+  function answer(idx, btn){
+    if(S.locked) return;
+    S.locked = true;
+
+    const q = S.list[S.i];
+    const nodes = Array.prototype.slice.call(elOpts.children);
+    nodes.forEach(n => n.classList.add('locked'));
+
+    const correctIdx = q.a;
+    const correctBtn = nodes[correctIdx];
+
+    if(idx === correctIdx){
+      /* --------- ĐÚNG: các đáp án sai biến mất, next luôn --------- */
+      sndRight();
+      btn.classList.add('right');
+      btn.querySelector('.badge').textContent = '✔';
+      nodes.forEach(n => { if(n !== btn){ n.classList.add('vanish'); } });
+      S.right++; S.streak++; S.best = Math.max(S.best, S.streak);
+      S.score += 10;
+      elScore.textContent = S.score;
+      elStreak.classList.toggle('on', S.streak >= 2);
+      elStreakVal.textContent = S.streak;
+      floatScore('+10');
+      S.t = setTimeout(next, FAST);
+    } else {
+      /* --------- SAI: xoá hết đáp án khác, giữ 1 đỏ + 1 xanh --------- */
+      sndWrong();
+      btn.classList.add('wrong');
+      btn.querySelector('.badge').textContent = '✖';
+      if(correctBtn){
+        correctBtn.classList.add('right');
+        correctBtn.querySelector('.badge').textContent = '✔';
+      }
+      nodes.forEach(n => {
+        if(n !== btn && n !== correctBtn){ n.classList.add('vanish'); }
+      });
+      S.wrong++; S.streak = 0;
+      if(!S.wrongList.includes(q)) S.wrongList.push(q);
+      elStreak.classList.remove('on');
+      S.t = setTimeout(next, SLOW);
+    }
+
+    elBar.style.width = ((S.i + 1) / S.list.length * 100) + '%';
+    elNext.style.display = 'inline-block';
+  }
+
+  function revealFill(){
+    if(S.locked) return;
+    S.locked = true;
+    sndFill();
+    elReveal.style.display = 'none';
+    elAnsBox.style.display = 'block';
+    elBar.style.width = ((S.i + 1) / S.list.length * 100) + '%';
+    elNext.style.display = 'inline-block';
+    S.t = setTimeout(next, FILLWAIT);
+  }
+
+  function next(){
+    clearTimeout(S.t);
+    S.i++;
+    if(S.i >= S.list.length) finish();
+    else render();
+  }
+
+  /* ================== KẾT THÚC ================== */
+  function finish(){
+    clearTimeout(S.t);
+    elBar.style.width = '100%';
+    const total = S.list.length;
+    const answered = S.right + S.wrong;
+    const pct = answered ? Math.round(S.right / answered * 100) : 0;
+
+    $('resScore').textContent = pct + '%';
+    $('resTitle').textContent = pct >= 90 ? 'Xuất sắc! 🎉' : pct >= 70 ? 'Khá tốt! Cố thêm nhé 💪' : 'Cần ôn lại nhé 📚';
+    $('resDetail').innerHTML = 'Đúng <b class="g">' + S.right + '</b> / ' + total + ' câu' +
+      ' · Sai <b class="r">' + S.wrong + '</b>' +
+      ' · Điểm <b class="g">' + S.score + '</b>' +
+      ' · Chuỗi đúng dài nhất <b class="g">' + S.best + '</b>';
+    $('wrongBtn').style.display = S.wrongList.length ? '' : 'none';
+    elResult.classList.add('show');
+    sndEnd();
+  }
+
+  /* ================== ĐIỀU KHIỂN ================== */
+  elReveal.onclick = revealFill;
+  elNext.onclick = next;
+  elHome.onclick = () => {
+    clearTimeout(S.t);
+    elResult.classList.remove('show');
+    elStart.classList.add('show');
+    buildStart();
+  };
+  $('againBtn').onclick = () => { elResult.classList.remove('show'); start(); };
+  $('wrongBtn').onclick = () => { const w = S.wrongList.slice(); if(w.length) start(w); };
+  $('chooseBtn').onclick = () => { elResult.classList.remove('show'); elStart.classList.add('show'); buildStart(); };
+
+  document.addEventListener('keydown', ev => {
+    if(elStart.classList.contains('show') || elResult.classList.contains('show')) return;
+    const q = S.list[S.i];
+    if(!q) return;
+
+    if(q.o){
+      const k = ev.key.toLowerCase();
+      let idx = -1;      if('1234'.includes(k) && k.length === 1) idx = +k - 1;
+      else if('abcd'.includes(k) && k.length === 1) idx = 'abcd'.indexOf(k);
+      if(idx > -1 && idx < q.o.length && !S.locked){
+        ev.preventDefault();
+        const b = elOpts.children[idx];
+        if(b) b.click();
+        return;
+      }
+    } else if(ev.code === 'Space' || ev.key === ' '){
+      ev.preventDefault(); revealFill(); return;
+    }
+    if((ev.key === 'Enter' || ev.key === 'ArrowRight') && S.locked){
+      ev.preventDefault(); next();
+    }
+  });
+
+  document.addEventListener('keydown', ev => {
+    const k = ev.key.toLowerCase();
+    if(k === 'f'){ ev.preventDefault(); toggleFs(); }
+    if(k === '+' || k === '='){ ev.preventDefault(); $('plusBtn').click(); }
+    if(k === '-'){ ev.preventDefault(); $('minusBtn').click(); }
+  });
+
+  /* ================== KHỞI ĐỘNG ================== */
+  paintMute();
+  if(!ALL.length){
+    elQ.textContent = 'Không tải được ngân hàng câu hỏi (data-1.js → data-7.js). Hãy mở bằng server.py hoặc đặt cùng thư mục.';
+    elStart.classList.remove('show');
+    return;
+  }
+  buildStart();
+})();
+</script>
 </body>
 </html>
